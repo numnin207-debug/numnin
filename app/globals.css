@@ -3,37 +3,36 @@
 @tailwind utilities;
 
 :root {
-  --background: #f7faf8;
-  --foreground: #1c2e26;
-  --primary: #15803d;
-  --primary-light: #dcfce7;
+  --background: #090e0c;
+  --foreground: #f0f7f3;
+  --accent-green: #34d399;
 }
 
 body {
   color: var(--foreground);
-  background: var(--background);
+  background-color: #080d0b;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Custom scrollbars for clean look */
+/* Custom modern scrollbars */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 
 ::-webkit-scrollbar-track {
-  background: transparent;
+  background: #0d1411;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
+  background: #1f3328;
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
+  background: #2e4d3c;
 }
 
 /* Hide scrollbar for category pills scroll */
@@ -43,4 +42,46 @@ body {
 .no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
+}
+
+/* Realistic 3D Book Layout Styles */
+.book-container {
+  perspective: 1600px;
+}
+
+.book-shadow {
+  box-shadow: 
+    0 25px 50px -12px rgba(0, 0, 0, 0.7),
+    0 0 60px -10px rgba(74, 222, 128, 0.15);
+}
+
+.book-spine-divider {
+  background: linear-gradient(
+    90deg, 
+    rgba(0, 0, 0, 0.3) 0%, 
+    rgba(255, 255, 255, 0.05) 45%, 
+    rgba(0, 0, 0, 0.4) 50%, 
+    rgba(255, 255, 255, 0.05) 55%, 
+    rgba(0, 0, 0, 0.25) 100%
+  );
+}
+
+.book-page-lines {
+  background-image: repeating-linear-gradient(
+    transparent,
+    transparent 27px,
+    rgba(74, 222, 128, 0.08) 28px
+  );
+}
+
+.book-ribbon {
+  position: absolute;
+  top: -12px;
+  right: 48px;
+  width: 28px;
+  height: 75px;
+  background: linear-gradient(135deg, #22c55e, #16a34a);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
+  z-index: 30;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 85%, 0 100%);
 }

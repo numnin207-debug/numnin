@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import Link from 'next/link';
 import Sidebar from '@/components/Sidebar';
 import Header from '@/components/Header';
 import CategoryPills from '@/components/CategoryPills';
@@ -13,12 +14,13 @@ import ProfileModal from '@/components/ProfileModal';
 import ProjectDocModal from '@/components/ProjectDocModal';
 import FilterDrawer from '@/components/FilterDrawer';
 import { Book, User, SwapInProcess } from '@/lib/types';
-import { ArrowRight, BookOpen, Sparkles, Filter, AlertCircle, RefreshCw } from 'lucide-react';
+import { useAuth } from '@/lib/authContext';
+import { ArrowRight, BookOpen, Sparkles, Filter, RefreshCw, Layers, Repeat, PlusCircle } from 'lucide-react';
 import { CAMPUS_LOCATIONS } from '@/lib/mockData';
 
 export default function HomePage() {
+  const { currentUser, setCurrentUser } = useAuth();
   const [books, setBooks] = useState<Book[]>([]);
-  const [currentUser, setCurrentUser] = useState<User | null>(null);
   const [activeSwap, setActiveSwap] = useState<SwapInProcess | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -40,11 +42,10 @@ export default function HomePage() {
   const [isProjectDocOpen, setIsProjectDocOpen] = useState(false);
   const [isFilterDrawerOpen, setIsFilterDrawerOpen] = useState(false);
 
-  // Load initial data
+  // Load books & active swap
   const fetchData = async () => {
     try {
       setLoading(true);
-      // Fetch books
       const params = new URLSearchParams();
       if (searchQuery) params.set('q', searchQuery);
       if (selectedCategory && selectedCategory !== 'All') params.set('category', selectedCategory);
@@ -57,20 +58,10 @@ export default function HomePage() {
         setBooks(data.books);
       }
 
-      // Fetch active swap
       const swapRes = await fetch('/api/swap');
       const swapData = await swapRes.json();
       if (swapData.success) {
         setActiveSwap(swapData.swap);
-      }
-
-      // Fetch current user or default user
-      if (!currentUser) {
-        const usersRes = await fetch('/api/auth');
-        const usersData = await usersRes.json();
-        if (usersData.success && usersData.users.length > 0) {
-          setCurrentUser(usersData.users[0]); // default to Nithicha (You)
-        }
       }
     } catch (err) {
       console.error('Error fetching data:', err);
@@ -83,7 +74,6 @@ export default function HomePage() {
     fetchData();
   }, [searchQuery, selectedCategory, selectedFaculty, selectedType]);
 
-  // Handle book creation
   const handleCreateBook = async (bookData: any) => {
     const res = await fetch('/api/books', {
       method: 'POST',
@@ -100,7 +90,6 @@ export default function HomePage() {
     fetchData();
   };
 
-  // Handle status update
   const handleUpdateBookStatus = async (bookId: string, status: Book['status']) => {
     try {
       const res = await fetch(`/api/books/${bookId}`, {
@@ -120,13 +109,10 @@ export default function HomePage() {
     }
   };
 
-  // Handle book deletion
   const handleDeleteBook = async (bookId: string) => {
     if (!confirm('คุณต้องการลบประกาศนี้ใช่หรือไม่?')) return;
     try {
-      const res = await fetch(`/api/books/${bookId}`, {
-        method: 'DELETE',
-      });
+      const res = await fetch(`/api/books/${bookId}`, { method: 'DELETE' });
       const data = await res.json();
       if (data.success) {
         setBooks((prev) => prev.filter((b) => b.id !== bookId));
@@ -139,7 +125,6 @@ export default function HomePage() {
     }
   };
 
-  // Start chat from book details
   const handleStartChatWithSeller = async (book: Book) => {
     setSelectedBook(null);
     try {
@@ -158,12 +143,11 @@ export default function HomePage() {
         setIsChatOpen(true);
       }
     } catch (err) {
-      console.error('Failed to create/open chat', err);
+      console.error(err);
       setIsChatOpen(true);
     }
   };
 
-  // Reset filters
   const handleResetFilters = () => {
     setSearchQuery('');
     setSelectedCategory('All');
@@ -177,16 +161,16 @@ export default function HomePage() {
     selectedType !== 'all' ||
     !selectedFaculty.includes('ทั้งหมด');
 
-  // Groups for section rendering (matching reference image)
   const recommendedBooks = books.slice(0, 7);
   const newBooks = books.slice(4, 11);
   const trendingBooks = books.slice(2, 9);
-  const textbookBooks = books.filter((b) => b.category === 'Textbooks' || b.category.includes('ตำรา') || Boolean(b.courseCode));
-
+  const textbookBooks = books.filter(
+    (b) => b.category === 'Textbooks' || b.category.includes('ตำรา') || Boolean(b.courseCode)
+  );
   const myBooks = books.filter((b) => b.sellerId === currentUser?.id);
 
   return (
-    <div className="min-h-screen flex bg-[#f5f8f6]">
+    <div className="min-h-screen flex bg-[#080d0b] text-slate-100 selection:bg-emerald-500 selection:text-slate-950">
       {/* Sidebar - Desktop */}
       <div className="hidden md:block">
         <Sidebar
@@ -222,8 +206,63 @@ export default function HomePage() {
           onOpenFilterDrawer={() => setIsFilterDrawerOpen(true)}
         />
 
-        <main className="flex-1 p-4 md:p-8 max-w-7xl w-full mx-auto space-y-8">
-          {/* Categories and Type selector */}
+        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto space-y-8">
+          {/* Quick Access Links to New Dedicated Pages */}
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <Link
+              href="/login"
+              className="p-3 bg-[#101713] rounded-2xl border border-emerald-900/60 hover:border-emerald-500 hover:bg-[#15211a] transition-all flex items-center gap-3 group"
+            >
+              <div className="w-9 h-9 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400 group-hover:scale-105 transition-transform">
+                📖
+              </div>
+              <div>
+                <div className="text-xs font-bold text-white group-hover:text-emerald-300">หน้า Login (หนังสือ)</div>
+                <div className="text-[10px] text-slate-400">เข้าสู่ระบบสถาบัน</div>
+              </div>
+            </Link>
+
+            <Link
+              href="/register"
+              className="p-3 bg-[#101713] rounded-2xl border border-emerald-900/60 hover:border-emerald-500 hover:bg-[#15211a] transition-all flex items-center gap-3 group"
+            >
+              <div className="w-9 h-9 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400 group-hover:scale-105 transition-transform">
+                ✍️
+              </div>
+              <div>
+                <div className="text-xs font-bold text-white group-hover:text-emerald-300">หน้า Register (หนังสือ)</div>
+                <div className="text-[10px] text-slate-400">ลงทะเบียนสมาชิกใหม่</div>
+              </div>
+            </Link>
+
+            <Link
+              href="/swaps"
+              className="p-3 bg-[#101713] rounded-2xl border border-emerald-900/60 hover:border-emerald-500 hover:bg-[#15211a] transition-all flex items-center gap-3 group"
+            >
+              <div className="w-9 h-9 rounded-xl bg-blue-500/10 border border-blue-500/30 flex items-center justify-center text-blue-400 group-hover:scale-105 transition-transform">
+                🔄
+              </div>
+              <div>
+                <div className="text-xs font-bold text-white group-hover:text-blue-300">การแลกเปลี่ยน (Swaps)</div>
+                <div className="text-[10px] text-slate-400">ติดตามสถานะนัดรับ</div>
+              </div>
+            </Link>
+
+            <Link
+              href="/project-report"
+              className="p-3 bg-[#101713] rounded-2xl border border-emerald-900/60 hover:border-emerald-500 hover:bg-[#15211a] transition-all flex items-center gap-3 group"
+            >
+              <div className="w-9 h-9 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400 group-hover:scale-105 transition-transform">
+                📊
+              </div>
+              <div>
+                <div className="text-xs font-bold text-white group-hover:text-amber-300">รายงาน DIT204/205</div>
+                <div className="text-[10px] text-slate-400">WBS & Requirements</div>
+              </div>
+            </Link>
+          </div>
+
+          {/* Categories and Transaction Type filters */}
           <CategoryPills
             selectedCategory={selectedCategory}
             onSelectCategory={setSelectedCategory}
@@ -235,39 +274,39 @@ export default function HomePage() {
 
           {/* Active Filter Indicators */}
           {isFiltering && (
-            <div className="flex items-center justify-between bg-white px-4 py-2.5 rounded-2xl border border-emerald-100 shadow-xs">
-              <div className="flex items-center gap-2 text-xs text-slate-700">
-                <span className="font-bold text-emerald-800">ผลการค้นหา:</span>
+            <div className="flex items-center justify-between bg-[#101713] px-4 py-2.5 rounded-2xl border border-emerald-900/60">
+              <div className="flex items-center gap-2 text-xs text-slate-300">
+                <span className="font-bold text-emerald-400">ผลการค้นหา:</span>
                 <span>พบ {books.length} เล่มที่ตรงกับเงื่อนไข</span>
                 {searchQuery && (
-                  <span className="bg-slate-100 px-2 py-0.5 rounded-md font-mono text-[11px]">
+                  <span className="bg-[#080d0b] text-emerald-300 px-2 py-0.5 rounded-md font-mono text-[11px] border border-emerald-950">
                     &quot;{searchQuery}&quot;
                   </span>
                 )}
                 {selectedCategory !== 'All' && (
-                  <span className="bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded-md text-[11px] font-semibold">
+                  <span className="bg-emerald-950 text-emerald-400 px-2 py-0.5 rounded-md text-[11px] font-semibold border border-emerald-800">
                     หมวด: {selectedCategory}
                   </span>
                 )}
                 {selectedType !== 'all' && (
-                  <span className="bg-blue-50 text-blue-700 px-2 py-0.5 rounded-md text-[11px] font-semibold">
+                  <span className="bg-blue-950 text-blue-300 px-2 py-0.5 rounded-md text-[11px] font-semibold border border-blue-800">
                     ประเภท: {selectedType === 'sale' ? 'ซื้อขาย' : selectedType === 'swap' ? 'แลกเปลี่ยน' : 'แจกฟรี'}
                   </span>
                 )}
               </div>
               <button
                 onClick={handleResetFilters}
-                className="text-xs font-semibold text-rose-600 hover:text-rose-700 underline"
+                className="text-xs font-semibold text-rose-400 hover:text-rose-300 underline"
               >
                 ล้างการค้นหา
               </button>
             </div>
           )}
 
-          {/* If Search / Filter is active: show single comprehensive grid */}
+          {/* Search Result Grid or Default Multi-Section View */}
           {isFiltering ? (
             <div className="space-y-4">
-              <h2 className="text-base font-bold text-slate-900">
+              <h2 className="text-base font-bold text-white">
                 รายการหนังสือที่ตรงกับเงื่อนไข ({books.length})
               </h2>
               {books.length > 0 ? (
@@ -281,15 +320,15 @@ export default function HomePage() {
                   ))}
                 </div>
               ) : (
-                <div className="bg-white rounded-3xl p-12 text-center border border-slate-200/80 space-y-3">
-                  <BookOpen className="w-12 h-12 text-slate-300 mx-auto" />
-                  <h3 className="text-base font-bold text-slate-700">ไม่พบหนังสือตามเงื่อนไขที่ค้นหา</h3>
-                  <p className="text-xs text-slate-500 max-w-sm mx-auto">
+                <div className="bg-[#101713] rounded-3xl p-12 text-center border border-emerald-950 space-y-3">
+                  <BookOpen className="w-12 h-12 text-slate-600 mx-auto" />
+                  <h3 className="text-base font-bold text-slate-300">ไม่พบหนังสือตามเงื่อนไขที่ค้นหา</h3>
+                  <p className="text-xs text-slate-400 max-w-sm mx-auto">
                     ลองเปลี่ยนคำค้นหา หรือค้นหาด้วยรหัสวิชาอื่น เช่น DIT205, DIT204, ENG210
                   </p>
                   <button
                     onClick={handleResetFilters}
-                    className="px-4 py-2 bg-emerald-600 text-white text-xs font-bold rounded-xl hover:bg-emerald-700 transition-colors"
+                    className="px-4 py-2 bg-emerald-500 text-slate-950 text-xs font-bold rounded-xl hover:bg-emerald-400 transition-colors shadow-glow-sm"
                   >
                     ดูหนังสือทั้งหมด
                   </button>
@@ -297,17 +336,18 @@ export default function HomePage() {
               )}
             </div>
           ) : (
-            /* Default Dashboard View matching reference image exactly */
+            /* Default Dashboard View (Exact Match to Reference Screenshot, Styled in Light Green & Black) */
             <div className="space-y-9">
               {/* Section 1: Recommended for you */}
               <section className="space-y-3">
                 <div className="flex items-center justify-between">
-                  <h2 className="text-sm md:text-base font-bold text-slate-900 tracking-tight">
-                    Recommended for you
+                  <h2 className="text-sm md:text-base font-bold text-white tracking-tight flex items-center gap-1.5">
+                    <span>Recommended for you</span>
+                    <span className="text-emerald-400 text-xs font-normal">หนังสือแนะนำ</span>
                   </h2>
                   <button
                     onClick={() => setSelectedCategory('All')}
-                    className="text-slate-400 hover:text-slate-800 transition-colors"
+                    className="text-slate-400 hover:text-emerald-400 transition-colors"
                   >
                     <ArrowRight className="w-4 h-4" />
                   </button>
@@ -327,12 +367,13 @@ export default function HomePage() {
               {/* Section 2: New books */}
               <section className="space-y-3">
                 <div className="flex items-center justify-between">
-                  <h2 className="text-sm md:text-base font-bold text-slate-900 tracking-tight">
-                    New books
+                  <h2 className="text-sm md:text-base font-bold text-white tracking-tight flex items-center gap-1.5">
+                    <span>New books</span>
+                    <span className="text-emerald-400 text-xs font-normal">หนังสือมาใหม่</span>
                   </h2>
                   <button
                     onClick={() => setSelectedType('sale')}
-                    className="text-slate-400 hover:text-slate-800 transition-colors"
+                    className="text-slate-400 hover:text-emerald-400 transition-colors"
                   >
                     <ArrowRight className="w-4 h-4" />
                   </button>
@@ -352,12 +393,13 @@ export default function HomePage() {
               {/* Section 3: Trending books */}
               <section className="space-y-3">
                 <div className="flex items-center justify-between">
-                  <h2 className="text-sm md:text-base font-bold text-slate-900 tracking-tight">
-                    Trending books
+                  <h2 className="text-sm md:text-base font-bold text-white tracking-tight flex items-center gap-1.5">
+                    <span>Trending books</span>
+                    <span className="text-emerald-400 text-xs font-normal">กำลังเป็นที่ต้องการ</span>
                   </h2>
                   <button
                     onClick={() => setSelectedType('swap')}
-                    className="text-slate-400 hover:text-slate-800 transition-colors"
+                    className="text-slate-400 hover:text-emerald-400 transition-colors"
                   >
                     <ArrowRight className="w-4 h-4" />
                   </button>
@@ -374,25 +416,25 @@ export default function HomePage() {
                 </div>
               </section>
 
-              {/* Section 4: Textbooks & University Handbooks (DIT204, DIT205, etc.) */}
-              <section className="space-y-3 bg-white/70 backdrop-blur-xs p-5 rounded-3xl border border-emerald-100">
+              {/* Section 4: University Course Textbooks (DIT204, DIT205, etc.) */}
+              <section className="space-y-3 bg-[#101713] p-5 sm:p-6 rounded-3xl border border-emerald-900/60 shadow-xl">
                 <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <span className="p-1.5 rounded-xl bg-emerald-100 text-emerald-800">
+                  <div className="flex items-center gap-2.5">
+                    <span className="p-2 rounded-xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
                       <Sparkles className="w-4 h-4" />
                     </span>
                     <div>
-                      <h2 className="text-sm md:text-base font-bold text-slate-900 tracking-tight">
+                      <h2 className="text-sm sm:text-base font-bold text-white tracking-tight">
                         ตำราและหนังสือเรียนตามรหัสวิชา (Course Textbooks)
                       </h2>
-                      <p className="text-[11px] text-slate-500">
-                        ส่งต่อหนังสือเรียนมือสองตรงตามหลักสูตร ช่วยประหยัดค่าใช้จ่าย 30-70%
+                      <p className="text-[11px] text-slate-400">
+                        ส่งต่อหนังสือเรียนมือสองตรงตามหลักสูตร ช่วยประหยัดค่าใช้จ่าย 30–70%
                       </p>
                     </div>
                   </div>
                   <button
                     onClick={() => setSelectedCategory('Textbooks (ตำราเรียน)')}
-                    className="text-xs font-semibold text-emerald-700 hover:underline flex items-center gap-1"
+                    className="text-xs font-semibold text-emerald-400 hover:underline flex items-center gap-1"
                   >
                     ดูตำราทั้งหมด <ArrowRight className="w-3.5 h-3.5" />
                   </button>
@@ -415,12 +457,12 @@ export default function HomePage() {
 
       {/* Mobile Floating Action Button (ลงประกาศ) */}
       <div className="md:hidden fixed bottom-5 right-5 z-40">
-        <button
-          onClick={() => setIsNewListingOpen(true)}
-          className="w-13 h-13 rounded-full bg-emerald-600 text-white shadow-lg flex items-center justify-center p-3 font-bold"
+        <Link
+          href="/create-listing"
+          className="w-13 h-13 rounded-full bg-emerald-500 text-slate-950 shadow-glow-sm flex items-center justify-center p-3 font-bold text-lg"
         >
           ＋
-        </button>
+        </Link>
       </div>
 
       {/* Modals */}

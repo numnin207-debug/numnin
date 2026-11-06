@@ -87,3 +87,4 @@ export interface SwapInProcess {
   meetingPoint: string;
   meetingTime: string;
 }
+

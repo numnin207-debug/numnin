@@ -10,27 +10,32 @@ module.exports = {
       colors: {
         background: "var(--background)",
         foreground: "var(--foreground)",
-        mint: {
+        // Modern Black & Light Green Palette
+        dark: {
+          950: '#060907',
+          900: '#0b0f0d',
+          850: '#101713',
+          800: '#151e19',
+          700: '#1f2b24',
+          600: '#2b3b32',
+          500: '#3d5246',
+        },
+        lightgreen: {
           50: '#f0fdf4',
           100: '#dcfce7',
           200: '#bbf7d0',
           300: '#86efac',
           400: '#4ade80',
           500: '#22c55e',
-          600: '#16a34a',
+          neon: '#29f874',
+          glow: '#4efc85',
         },
-        sage: {
-          50: '#f4f7f5',
-          100: '#e5ede8',
-          200: '#cdddd3',
-          300: '#a7c3b3',
-          400: '#7ea48f',
-          500: '#5f8771',
-          600: '#496b58',
-          700: '#3c5547',
-          800: '#32453b',
-          900: '#2a3932',
-        }
+      },
+      boxShadow: {
+        'glow-green': '0 0 20px -3px rgba(34, 197, 94, 0.35)',
+        'glow-sm': '0 0 10px -2px rgba(74, 222, 128, 0.4)',
+        'book': '0 20px 40px -15px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(0,0,0,0.1)',
+        'book-spine': 'inset 10px 0 20px -5px rgba(0,0,0,0.3)',
       },
     },
   },

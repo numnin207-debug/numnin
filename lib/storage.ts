@@ -310,3 +310,4 @@ export function updateActiveSwap(swap: SwapInProcess | null) {
   db.activeSwap = swap;
   saveDb(db);
 }
+

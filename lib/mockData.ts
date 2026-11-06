@@ -464,3 +464,4 @@ export const MEETING_SPOTS = [
   'หน้าร้าน Amazon / True Coffee ตึก 1',
   'ตึก 2 คณะบริหารธุรกิจ'
 ];
+

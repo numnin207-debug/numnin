@@ -30,21 +30,21 @@ export default function FilterDrawer({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-end bg-slate-900/50 backdrop-blur-xs animate-in fade-in duration-200">
+    <div className="fixed inset-0 z-50 flex items-center justify-end bg-black/70 backdrop-blur-xs animate-in fade-in duration-200">
       <div
-        className="w-full max-w-md h-full bg-white shadow-2xl p-6 flex flex-col justify-between overflow-y-auto animate-in slide-in-from-right duration-300"
+        className="w-full max-w-md h-full bg-[#101713] border-l border-emerald-900/60 shadow-2xl p-6 flex flex-col justify-between overflow-y-auto animate-in slide-in-from-right duration-300 text-slate-100"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="space-y-6">
           {/* Header */}
-          <div className="flex items-center justify-between pb-4 border-b border-slate-100">
+          <div className="flex items-center justify-between pb-4 border-b border-emerald-950/80">
             <div className="flex items-center gap-2">
-              <SlidersHorizontal className="w-5 h-5 text-emerald-600" />
-              <h2 className="text-base font-bold text-slate-900">ตัวกรองการค้นหา</h2>
+              <SlidersHorizontal className="w-5 h-5 text-emerald-400" />
+              <h2 className="text-base font-bold text-white">ตัวกรองการค้นหา</h2>
             </div>
             <button
               onClick={onClose}
-              className="p-1.5 rounded-full hover:bg-slate-100 text-slate-500"
+              className="p-1.5 rounded-full hover:bg-[#18231e] text-slate-400"
             >
               <X className="w-5 h-5" />
             </button>
@@ -52,7 +52,7 @@ export default function FilterDrawer({
 
           {/* Type Filter */}
           <div>
-            <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
+            <label className="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-2">
               รูปแบบการส่งต่อ
             </label>
             <div className="grid grid-cols-2 gap-2">
@@ -67,8 +67,8 @@ export default function FilterDrawer({
                   onClick={() => onTypeChange(t.id)}
                   className={`py-2 px-3 rounded-xl border text-xs font-semibold transition-colors ${
                     selectedType === t.id
-                      ? 'bg-emerald-600 text-white border-emerald-600'
-                      : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                      ? 'bg-emerald-500 text-slate-950 border-emerald-500 font-bold shadow-glow-sm'
+                      : 'bg-[#0a0f0d] text-slate-300 border-emerald-950 hover:bg-[#141d18]'
                   }`}
                 >
                   {t.label}
@@ -79,13 +79,13 @@ export default function FilterDrawer({
 
           {/* Faculty Filter */}
           <div>
-            <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
+            <label className="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-2">
               คณะ / วิทยาลัย (Faculty)
             </label>
             <select
               value={selectedFaculty}
               onChange={(e) => onFacultyChange(e.target.value)}
-              className="w-full bg-slate-50 border border-slate-200 text-slate-800 text-xs rounded-xl p-2.5 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-300"
+              className="w-full bg-[#0a0f0d] border border-emerald-900/60 text-slate-200 text-xs rounded-xl p-2.5 focus:outline-none focus:border-emerald-400"
             >
               {FACULTIES.map((fac) => (
                 <option key={fac} value={fac}>
@@ -97,7 +97,7 @@ export default function FilterDrawer({
 
           {/* Category Filter */}
           <div>
-            <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
+            <label className="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-2">
               หมวดหมู่หนังสือ (Category)
             </label>
             <div className="flex flex-wrap gap-1.5 max-h-48 overflow-y-auto">
@@ -107,8 +107,8 @@ export default function FilterDrawer({
                   onClick={() => onCategoryChange(cat)}
                   className={`text-xs px-3 py-1.5 rounded-full border transition-colors ${
                     selectedCategory === cat
-                      ? 'bg-slate-900 text-white border-slate-900 font-semibold'
-                      : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
+                      ? 'bg-emerald-500 text-slate-950 border-emerald-400 font-bold'
+                      : 'bg-[#0a0f0d] text-slate-300 border-emerald-950 hover:bg-[#141d18]'
                   }`}
                 >
                   {cat}
@@ -119,17 +119,17 @@ export default function FilterDrawer({
         </div>
 
         {/* Bottom Actions */}
-        <div className="pt-6 border-t border-slate-100 flex items-center gap-3">
+        <div className="pt-6 border-t border-emerald-950/80 flex items-center gap-3">
           <button
             onClick={onReset}
-            className="flex-1 py-3 px-4 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-600 flex items-center justify-center gap-1.5 transition-colors"
+            className="flex-1 py-3 px-4 rounded-xl border border-emerald-900/60 hover:bg-[#16211b] text-xs font-semibold text-slate-300 flex items-center justify-center gap-1.5 transition-colors"
           >
             <RotateCcw className="w-3.5 h-3.5" />
             <span>ล้างตัวกรอง</span>
           </button>
           <button
             onClick={onClose}
-            className="flex-1 py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-xs font-bold text-white flex items-center justify-center gap-1.5 transition-colors shadow-sm"
+            className="flex-1 py-3 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-xs font-black text-slate-950 flex items-center justify-center gap-1.5 transition-colors shadow-glow-sm"
           >
             <Check className="w-3.5 h-3.5" />
             <span>ดูผลลัพธ์</span>
