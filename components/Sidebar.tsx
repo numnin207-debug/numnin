@@ -4,16 +4,14 @@ import React from 'react';
 import Link from 'next/link';
 import {
   Home,
-  Users,
   MessageSquare,
   User as UserIcon,
   PlusCircle,
   Repeat,
   MapPin,
   Clock,
-  Sparkles,
   BookOpen,
-  Layers
+  ShieldAlert
 } from 'lucide-react';
 import { User, SwapInProcess } from '@/lib/types';
 
@@ -121,16 +119,16 @@ export default function Sidebar({
           </Link>
 
           <Link
-            href="/project-report"
+            href="/login"
             className="w-full flex items-center gap-3 px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-semibold text-slate-300 hover:bg-[#121915] hover:text-white transition-colors"
           >
-            <Layers className="w-4 h-4 text-emerald-400" />
-            <span>รายงาน DIT204/205</span>
+            <ShieldAlert className="w-4 h-4 text-emerald-400" />
+            <span>สลับกลุ่มสิทธิ์ (Roles)</span>
           </Link>
         </nav>
       </div>
 
-      {/* Bottom Widget: You have a swap in process (Exact Match to Reference Screenshot, Styled in Dark & Light Green) */}
+      {/* Bottom Widget: You have a swap in process */}
       <div className="space-y-4 pt-4">
         {activeSwap ? (
           <Link
@@ -228,7 +226,7 @@ export default function Sidebar({
             <div className="flex-1 min-w-0">
               <div className="text-xs font-bold text-white truncate">{currentUser.name}</div>
               <div className="text-[10px] text-emerald-400 truncate font-mono">
-                {currentUser.studentId} • ยืนยันแล้ว
+                {currentUser.role === 'admin' ? '🛡️ ผู้ดูแลระบบ' : currentUser.role === 'faculty' ? '📚 อาจารย์' : `${currentUser.studentId} • ยืนยันแล้ว`}
               </div>
             </div>
           </Link>

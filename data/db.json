@@ -24,6 +24,7 @@
       "status": "available",
       "views": 142,
       "likes": 18,
+      "isRecommendedByFaculty": true,
       "createdAt": "2026-11-01T10:00:00Z"
     },
     {
@@ -45,7 +46,7 @@
         "ลานกิจกรรมตึกนวัตกรรม (ตึก 11)",
         "ร้านกาแฟตึก 1"
       ],
-      "sellerId": "user-prae",
+      "sellerId": "user-sam",
       "status": "available",
       "views": 310,
       "likes": 45,
@@ -70,7 +71,7 @@
         "หน้าหอสมุดกลาง (ตึก 1)",
         "อาคารวิศวกรรมศาสตร์"
       ],
-      "sellerId": "user-bank",
+      "sellerId": "user-sam",
       "status": "available",
       "views": 189,
       "likes": 27,
@@ -95,7 +96,7 @@
         "โรงอาหารตึก 1",
         "หน้าร้านสะดวกซื้อตึก 3"
       ],
-      "sellerId": "user-bank",
+      "sellerId": "user-me",
       "status": "available",
       "views": 450,
       "likes": 62,
@@ -158,7 +159,7 @@
       "courseCode": "DIT205",
       "courseName": "การออกแบบและระบบจัดการฐานข้อมูล",
       "faculty": "วิทยาลัยนวัตกรรมดิจิทัลเทคโนโลยี",
-      "category": "Textbooks",
+      "category": "Textbooks (ตำราเรียน)",
       "type": "sale",
       "price": 290,
       "originalPrice": 850,
@@ -170,10 +171,11 @@
         "หน้าตึก 11 (Digital Tech)",
         "หอสมุดกลาง ชั้น 2"
       ],
-      "sellerId": "user-me",
+      "sellerId": "user-faculty",
       "status": "available",
       "views": 610,
       "likes": 74,
+      "isRecommendedByFaculty": true,
       "createdAt": "2026-11-05T12:00:00Z"
     },
     {
@@ -183,123 +185,24 @@
       "courseCode": "DIT204",
       "courseName": "การบริหารโครงการระบบสารสนเทศ",
       "faculty": "วิทยาลัยนวัตกรรมดิจิทัลเทคโนโลยี",
-      "category": "Textbooks",
+      "category": "Textbooks (ตำราเรียน)",
       "type": "free",
       "price": 0,
       "originalPrice": 750,
       "condition": "good",
-      "description": "ส่งต่อให้น้องที่กำลังทำโปรเจกต์ DIT204 ครอบคลุม WBS, RACI Matrix, Cost Estimation, Change Log และ Risk Register ใช้งานเสร็จแล้วส่งต่อฟรีให้เพื่อนๆ",
+      "description": "ตำราวิชาการส่งต่อฟรี ครอบคลุมการวางแผน WBS, RACI Matrix, Cost Estimation, Change Log และ Risk Register สำหรับนักศึกษาที่กำลังเรียน",
       "imageUrl": "https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?auto=format&fit=crop&w=600&q=80",
       "campus": "มหาวิทยาลัยรังสิต",
       "meetingPoints": [
         "ลานกิจกรรมตึก 11",
         "โรงอาหารกลาง"
       ],
-      "sellerId": "user-me",
+      "sellerId": "user-faculty",
       "status": "available",
       "views": 390,
       "likes": 53,
+      "isRecommendedByFaculty": true,
       "createdAt": "2026-11-05T14:20:00Z"
-    },
-    {
-      "id": "book-9",
-      "title": "The Power of Now",
-      "author": "Eckhart Tolle",
-      "courseCode": "GEN201",
-      "courseName": "จิตวิทยาเพื่อการดำเนินชีวิต",
-      "faculty": "วิทยาลัยศิลปศาสตร์",
-      "category": "Spirituality",
-      "type": "sale",
-      "price": 160,
-      "originalPrice": 320,
-      "condition": "like_new",
-      "description": "หนังสือฝึกจิตใจให้อยู่กับปัจจุบัน ช่วยลดความเครียดช่วงสอบมิดเทอมได้ดีมาก สภาพกริบเหมือนเพิ่งแกะซีล",
-      "imageUrl": "https://images.unsplash.com/photo-1544947950-fa07a98d237f?auto=format&fit=crop&w=600&q=80",
-      "campus": "มหาวิทยาลัยรังสิต",
-      "meetingPoints": [
-        "หน้าหอสมุดกลาง (ตึก 1)"
-      ],
-      "sellerId": "user-prae",
-      "status": "available",
-      "views": 215,
-      "likes": 31,
-      "createdAt": "2026-11-05T16:00:00Z"
-    },
-    {
-      "id": "book-10",
-      "title": "Dune (ดูน มหากาพย์ทรายดูน)",
-      "author": "Frank Herbert",
-      "courseCode": "HUM104",
-      "courseName": "มหากาพย์และปรัชญาร่วมสมัย",
-      "faculty": "วิทยาลัยศิลปศาสตร์",
-      "category": "Sci-Fi",
-      "type": "swap",
-      "price": 0,
-      "originalPrice": 590,
-      "condition": "like_new",
-      "description": "นิยายไซไฟอวกาศระดับตำนาน สภาพสะสม อยากแลกกับวรรณกรรมคลาสสิก หรือหนังสือแนว Cyberpunk",
-      "exchangeFor": "Neuromancer หรือ Foundation (สถาบันสถาปนา)",
-      "imageUrl": "https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=600&q=80",
-      "campus": "มหาวิทยาลัยรังสิต",
-      "meetingPoints": [
-        "โรงอาหารกลาง",
-        "ร้านกาแฟตึก 1"
-      ],
-      "sellerId": "user-sam",
-      "status": "available",
-      "views": 405,
-      "likes": 67,
-      "createdAt": "2026-11-06T08:30:00Z"
-    },
-    {
-      "id": "book-11",
-      "title": "Principles of Marketing (หลักการตลาด)",
-      "author": "Kotler & Armstrong",
-      "courseCode": "MKT101",
-      "courseName": "หลักการตลาดเบื้องต้น",
-      "faculty": "คณะบริหารธุรกิจ",
-      "category": "Textbooks",
-      "type": "sale",
-      "price": 250,
-      "originalPrice": 690,
-      "condition": "good",
-      "description": "ตำราการตลาด ฉบับแปลไทย 4P 4C STP ครบ มีไฮไลท์บทที่อาจารย์ชอบออกข้อสอบ นัดรับได้ทันที",
-      "imageUrl": "https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=600&q=80",
-      "campus": "มหาวิทยาลัยรังสิต",
-      "meetingPoints": [
-        "ตึกบริหารธุรกิจ (ตึก 2)",
-        "โรงอาหารตึก 1"
-      ],
-      "sellerId": "user-bank",
-      "status": "available",
-      "views": 195,
-      "likes": 22,
-      "createdAt": "2026-11-06T09:40:00Z"
-    },
-    {
-      "id": "book-12",
-      "title": "The Housemaid",
-      "author": "Freida McFadden",
-      "courseCode": "ENG212",
-      "courseName": "จิตวิทยาและวรรณกรรมสืบสวน",
-      "faculty": "วิทยาลัยศิลปศาสตร์",
-      "category": "Mystery",
-      "type": "sale",
-      "price": 180,
-      "originalPrice": 345,
-      "condition": "like_new",
-      "description": "นิยายระทึกขวัญขายดีอันดับหนึ่ง หักมุมสุดๆ สภาพใหม่เอี่ยม อ่านจบในวันเดียว นัดรับหน้าตึกได้ครับ",
-      "imageUrl": "https://images.unsplash.com/photo-1543002588-bfa74002ed7e?auto=format&fit=crop&w=600&q=80",
-      "campus": "มหาวิทยาลัยรังสิต",
-      "meetingPoints": [
-        "หน้าหอสมุดกลาง",
-        "ลานสุริยเทพ"
-      ],
-      "sellerId": "user-prae",
-      "status": "available",
-      "views": 340,
-      "likes": 49,
-      "createdAt": "2026-11-06T10:15:00Z"
     }
   ],
   "users": [
@@ -312,6 +215,8 @@
       "department": "นวัตกรรมดิจิทัลและปัญญาประดิษฐ์ (AI)",
       "campus": "มหาวิทยาลัยรังสิต",
       "avatar": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80",
+      "role": "student",
+      "roleTitle": "นักศึกษา (Student)",
       "phone": "081-234-5678",
       "lineId": "nithicha_dit",
       "isVerified": true,
@@ -328,6 +233,8 @@
       "department": "วิศวกรรมคอมพิวเตอร์",
       "campus": "มหาวิทยาลัยรังสิต",
       "avatar": "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=200&q=80",
+      "role": "student",
+      "roleTitle": "นักศึกษา (Student)",
       "phone": "089-876-5432",
       "lineId": "sam_eng",
       "isVerified": true,
@@ -336,36 +243,40 @@
       "joinedDate": "มิถุนายน 2567"
     },
     {
-      "id": "user-prae",
-      "name": "แพรวา สิริวัฒน์",
-      "email": "praewa.s66@rsu.ac.th",
-      "studentId": "6605891",
-      "faculty": "วิทยาลัยนิเทศศาสตร์",
-      "department": "การสื่อสารการตลาดดิจิทัล",
+      "id": "user-faculty",
+      "name": "อาจารย์นิษฐเนตร์ ณัฏฐกุลนันท์",
+      "email": "nitthanet.n@rsu.ac.th",
+      "studentId": "FACULTY-DIT-09",
+      "faculty": "วิทยาลัยนวัตกรรมดิจิทัลเทคโนโลยี",
+      "department": "สาขานวัตกรรมดิจิทัลและปัญญาประดิษฐ์",
       "campus": "มหาวิทยาลัยรังสิต",
-      "avatar": "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=200&q=80",
-      "phone": "084-555-0192",
-      "lineId": "praewa_comm",
+      "avatar": "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=200&q=80",
+      "role": "faculty",
+      "roleTitle": "อาจารย์ประจำวิชา / เจ้าหน้าที่หอสมุด (Faculty & Library)",
+      "phone": "02-997-2222",
+      "lineId": "prof_nitthanet",
       "isVerified": true,
-      "rating": 4.8,
-      "reviewsCount": 19,
-      "joinedDate": "มกราคม 2567"
+      "rating": 5,
+      "reviewsCount": 35,
+      "joinedDate": "พฤษภาคม 2565"
     },
     {
-      "id": "user-bank",
-      "name": "ธนกฤต วิริยะกุล (แบงค์)",
-      "email": "thanakrit.w67@rsu.ac.th",
-      "studentId": "6702334",
-      "faculty": "คณะบริหารธุรกิจ",
-      "department": "การตลาด",
+      "id": "user-admin",
+      "name": "ศูนย์บริหารจัดการความปลอดภัย BookLoop",
+      "email": "admin.bookloop@rsu.ac.th",
+      "studentId": "ADMIN-RSU-01",
+      "faculty": "ศูนย์เทคโนโลยีและหอสมุดกลาง",
+      "department": "ฝ่ายกำกับดูแลระบบสารสนเทศ",
       "campus": "มหาวิทยาลัยรังสิต",
-      "avatar": "https://images.unsplash.com/photo-1570295999919-56ceb5ecca61?auto=format&fit=crop&w=200&q=80",
-      "phone": "082-111-9876",
-      "lineId": "bank_biz",
+      "avatar": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=200&q=80",
+      "role": "admin",
+      "roleTitle": "ผู้ดูแลระบบกลาง (Campus Moderator / Admin)",
+      "phone": "02-997-2200",
+      "lineId": "rsu_admin_book",
       "isVerified": true,
-      "rating": 4.7,
-      "reviewsCount": 6,
-      "joinedDate": "กันยายน 2567"
+      "rating": 5,
+      "reviewsCount": 120,
+      "joinedDate": "มกราคม 2566"
     }
   ],
   "chats": [
@@ -415,31 +326,6 @@
           "senderId": "user-sam",
           "text": "ตกลงครับ เจอกันที่หน้าหอสมุดกลาง 16:30 น. นะครับ เดี๋ยวผมใส่เสื้อช็อปวิศวะไปครับ",
           "timestamp": "14:40"
-        }
-      ]
-    },
-    {
-      "id": "chat-prae-titan",
-      "bookId": "book-2",
-      "participantIds": [
-        "user-me",
-        "user-prae"
-      ],
-      "lastMessage": "เล่ม Attack on Titan ยังอยู่ไหมคะ พอดีสนใจค่ะ",
-      "lastMessageTimestamp": "1 ชั่วโมงที่แล้ว",
-      "unreadCount": 0,
-      "messages": [
-        {
-          "id": "pm1",
-          "senderId": "user-me",
-          "text": "สวัสดีค่ะ เล่ม Attack on Titan เล่ม 1-3 ยังอยู่ไหมคะ?",
-          "timestamp": "11:00"
-        },
-        {
-          "id": "pm2",
-          "senderId": "user-prae",
-          "text": "ยังอยู่ค่ะ สภาพใหม่มาก ลดราคาพิเศษให้น้องรังสิตเลยค่ะ สนใจนัดรับวันไหนดีคะ?",
-          "timestamp": "11:15"
         }
       ]
     }

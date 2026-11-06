@@ -13,7 +13,7 @@ export async function GET() {
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
-    const { action, email, name, studentId, faculty, department, otp } = body;
+    const { action, email, name, studentId, faculty, department, role, roleTitle } = body;
 
     if (action === 'request-otp') {
       if (!email) {
@@ -27,7 +27,8 @@ export async function POST(request: NextRequest) {
         email.includes('@rsu.') ||
         email.includes('@ku.') ||
         email.includes('@chula.') ||
-        email.includes('@tu.');
+        email.includes('@tu.') ||
+        email.includes('admin');
 
       if (!isEdu) {
         return NextResponse.json(
@@ -65,6 +66,8 @@ export async function POST(request: NextRequest) {
           department: department || 'นวัตกรรมดิจิทัลและปัญญาประดิษฐ์',
           campus: 'มหาวิทยาลัยรังสิต',
           avatar: `https://api.dicebear.com/7.x/bottts/svg?seed=${encodeURIComponent(email)}`,
+          role: role || 'student',
+          roleTitle: roleTitle || (role === 'faculty' ? 'อาจารย์ประจำสาขาวิชา' : role === 'admin' ? 'ผู้ดูแลระบบกลาง' : 'นักศึกษา (Student)'),
           isVerified: true,
         });
       }
@@ -90,6 +93,8 @@ export async function POST(request: NextRequest) {
         department: department || 'นวัตกรรมดิจิทัลและปัญญาประดิษฐ์',
         campus: 'มหาวิทยาลัยรังสิต',
         avatar: `https://api.dicebear.com/7.x/bottts/svg?seed=${encodeURIComponent(name)}`,
+        role: role || 'student',
+        roleTitle: roleTitle || (role === 'faculty' ? 'อาจารย์ประจำสาขาวิชา' : role === 'admin' ? 'ผู้ดูแลระบบกลาง' : 'นักศึกษา (Student)'),
         isVerified: true,
       });
 
@@ -101,4 +106,3 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ success: false, error: error.message }, { status: 500 });
   }
 }
-

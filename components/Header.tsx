@@ -8,7 +8,6 @@ import {
   SlidersHorizontal,
   Bell,
   ChevronDown,
-  Info,
   ShieldCheck,
   User as UserIcon,
   LogIn
@@ -24,7 +23,6 @@ interface HeaderProps {
   currentUser: User | null;
   onOpenAuth: () => void;
   onOpenProfile: () => void;
-  onOpenProjectDoc: () => void;
   onOpenFilterDrawer: () => void;
 }
 
@@ -36,7 +34,6 @@ export default function Header({
   currentUser,
   onOpenAuth,
   onOpenProfile,
-  onOpenProjectDoc,
   onOpenFilterDrawer,
 }: HeaderProps) {
   const [showCampusDropdown, setShowCampusDropdown] = useState(false);
@@ -104,14 +101,12 @@ export default function Header({
 
       {/* Right Controls */}
       <div className="flex items-center gap-2">
-        <Link
-          href="/project-report"
-          className="hidden lg:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-950 hover:bg-emerald-900 border border-emerald-800 text-emerald-300 text-xs font-semibold transition-colors"
-          title="ดูแผนบริหารโครงการและรายงาน WBS DIT204/205"
-        >
-          <Info className="w-3.5 h-3.5 text-emerald-400" />
-          <span>โครงงาน DIT204/205</span>
-        </Link>
+        {/* Role Badge if logged in */}
+        {currentUser && (
+          <span className="hidden sm:inline-block text-[11px] font-mono font-bold px-2.5 py-1 rounded-full bg-emerald-950 text-emerald-400 border border-emerald-800/80">
+            {currentUser.role === 'admin' ? '🛡️ Admin' : currentUser.role === 'faculty' ? '📚 Faculty' : '🎓 Student'}
+          </span>
+        )}
 
         {/* Notifications */}
         <div className="relative">

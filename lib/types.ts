@@ -4,6 +4,8 @@ export type BookCondition = 'like_new' | 'good' | 'fair';
 
 export type BookStatus = 'available' | 'reserved' | 'completed';
 
+export type UserRole = 'student' | 'admin' | 'faculty';
+
 export interface User {
   id: string;
   name: string;
@@ -13,6 +15,8 @@ export interface User {
   department: string;
   campus: string;
   avatar: string;
+  role: UserRole; // 'student' | 'admin' | 'faculty'
+  roleTitle?: string; // e.g. "นักศึกษา", "ผู้ดูแลระบบกลาง", "อาจารย์ประจำวิชา"
   phone?: string;
   lineId?: string;
   isVerified: boolean;
@@ -38,14 +42,15 @@ export interface Book {
   description: string;
   imageUrl: string;
   additionalImages?: string[];
-  exchangeFor?: string; // If type === 'swap', what book/subject is requested
+  exchangeFor?: string;
   campus: string;
-  meetingPoints: string[]; // e.g. ["หอสมุดกลาง", "โรงอาหารตึก 1", "ลานกิจกรรม"]
+  meetingPoints: string[];
   sellerId: string;
   seller?: User;
   status: BookStatus;
   views: number;
   likes: number;
+  isRecommendedByFaculty?: boolean; // pinned by professor/library
   createdAt: string;
 }
 
@@ -87,4 +92,3 @@ export interface SwapInProcess {
   meetingPoint: string;
   meetingTime: string;
 }
-

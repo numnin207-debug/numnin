@@ -11,11 +11,10 @@ import NewListingModal from '@/components/NewListingModal';
 import ChatModal from '@/components/ChatModal';
 import AuthModal from '@/components/AuthModal';
 import ProfileModal from '@/components/ProfileModal';
-import ProjectDocModal from '@/components/ProjectDocModal';
 import FilterDrawer from '@/components/FilterDrawer';
 import { Book, User, SwapInProcess } from '@/lib/types';
 import { useAuth } from '@/lib/authContext';
-import { ArrowRight, BookOpen, Sparkles, Filter, RefreshCw, Layers, Repeat, PlusCircle } from 'lucide-react';
+import { ArrowRight, BookOpen, Sparkles, Filter, RefreshCw, Repeat, PlusCircle, ShieldAlert, GraduationCap, ShieldCheck } from 'lucide-react';
 import { CAMPUS_LOCATIONS } from '@/lib/mockData';
 
 export default function HomePage() {
@@ -39,7 +38,6 @@ export default function HomePage() {
   const [activeChatId, setActiveChatId] = useState<string | undefined>(undefined);
   const [isAuthOpen, setIsAuthOpen] = useState(false);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
-  const [isProjectDocOpen, setIsProjectDocOpen] = useState(false);
   const [isFilterDrawerOpen, setIsFilterDrawerOpen] = useState(false);
 
   // Load books & active swap
@@ -202,63 +200,76 @@ export default function HomePage() {
           currentUser={currentUser}
           onOpenAuth={() => setIsAuthOpen(true)}
           onOpenProfile={() => setIsProfileOpen(true)}
-          onOpenProjectDoc={() => setIsProjectDocOpen(true)}
           onOpenFilterDrawer={() => setIsFilterDrawerOpen(true)}
         />
 
         <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto space-y-8">
-          {/* Quick Access Links to New Dedicated Pages */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          {/* Quick Access Badges for Group Permissions & Key Views */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <Link
               href="/login"
-              className="p-3 bg-[#101713] rounded-2xl border border-emerald-900/60 hover:border-emerald-500 hover:bg-[#15211a] transition-all flex items-center gap-3 group"
+              className="p-3.5 bg-[#101713] rounded-2xl border border-emerald-900/60 hover:border-emerald-500 hover:bg-[#15211a] transition-all flex items-center justify-between group"
             >
-              <div className="w-9 h-9 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400 group-hover:scale-105 transition-transform">
-                📖
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400 group-hover:scale-105 transition-transform">
+                  <ShieldAlert className="w-5 h-5" />
+                </div>
+                <div>
+                  <div className="text-xs font-bold text-white group-hover:text-emerald-300">
+                    เข้าสู่ระบบตามสิทธิ์กลุ่มผู้ใช้
+                  </div>
+                  <div className="text-[11px] text-slate-400">
+                    นักศึกษา • อาจารย์/หอสมุด • แอดมิน
+                  </div>
+                </div>
               </div>
-              <div>
-                <div className="text-xs font-bold text-white group-hover:text-emerald-300">หน้า Login (หนังสือ)</div>
-                <div className="text-[10px] text-slate-400">เข้าสู่ระบบสถาบัน</div>
-              </div>
-            </Link>
-
-            <Link
-              href="/register"
-              className="p-3 bg-[#101713] rounded-2xl border border-emerald-900/60 hover:border-emerald-500 hover:bg-[#15211a] transition-all flex items-center gap-3 group"
-            >
-              <div className="w-9 h-9 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400 group-hover:scale-105 transition-transform">
-                ✍️
-              </div>
-              <div>
-                <div className="text-xs font-bold text-white group-hover:text-emerald-300">หน้า Register (หนังสือ)</div>
-                <div className="text-[10px] text-slate-400">ลงทะเบียนสมาชิกใหม่</div>
-              </div>
+              <span className="text-[10px] font-bold text-emerald-400 bg-emerald-950 px-2.5 py-1 rounded-lg border border-emerald-800">
+                สลับสิทธิ์ ➜
+              </span>
             </Link>
 
             <Link
               href="/swaps"
-              className="p-3 bg-[#101713] rounded-2xl border border-emerald-900/60 hover:border-emerald-500 hover:bg-[#15211a] transition-all flex items-center gap-3 group"
+              className="p-3.5 bg-[#101713] rounded-2xl border border-emerald-900/60 hover:border-blue-500 hover:bg-[#15211a] transition-all flex items-center justify-between group"
             >
-              <div className="w-9 h-9 rounded-xl bg-blue-500/10 border border-blue-500/30 flex items-center justify-center text-blue-400 group-hover:scale-105 transition-transform">
-                🔄
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-blue-500/10 border border-blue-500/30 flex items-center justify-center text-blue-400 group-hover:scale-105 transition-transform">
+                  <Repeat className="w-5 h-5" />
+                </div>
+                <div>
+                  <div className="text-xs font-bold text-white group-hover:text-blue-300">
+                    การแลกเปลี่ยนและนัดรับ (Swaps)
+                  </div>
+                  <div className="text-[11px] text-slate-400">
+                    ติดตามสถานะรับส่งหนังสือในมหาวิทยาลัย
+                  </div>
+                </div>
               </div>
-              <div>
-                <div className="text-xs font-bold text-white group-hover:text-blue-300">การแลกเปลี่ยน (Swaps)</div>
-                <div className="text-[10px] text-slate-400">ติดตามสถานะนัดรับ</div>
-              </div>
+              <span className="text-[10px] font-bold text-blue-400 bg-blue-950 px-2.5 py-1 rounded-lg border border-blue-800">
+                ดูสถานะ ➜
+              </span>
             </Link>
 
             <Link
-              href="/project-report"
-              className="p-3 bg-[#101713] rounded-2xl border border-emerald-900/60 hover:border-emerald-500 hover:bg-[#15211a] transition-all flex items-center gap-3 group"
+              href="/create-listing"
+              className="p-3.5 bg-[#101713] rounded-2xl border border-emerald-900/60 hover:border-emerald-500 hover:bg-[#15211a] transition-all flex items-center justify-between group"
             >
-              <div className="w-9 h-9 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400 group-hover:scale-105 transition-transform">
-                📊
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400 group-hover:scale-105 transition-transform">
+                  <PlusCircle className="w-5 h-5" />
+                </div>
+                <div>
+                  <div className="text-xs font-bold text-white group-hover:text-emerald-300">
+                    ลงประกาศหนังสือเรียน
+                  </div>
+                  <div className="text-[11px] text-slate-400">
+                    ส่งต่อ 3 รูปแบบ: ขาย / แลก / แจกฟรี
+                  </div>
+                </div>
               </div>
-              <div>
-                <div className="text-xs font-bold text-white group-hover:text-amber-300">รายงาน DIT204/205</div>
-                <div className="text-[10px] text-slate-400">WBS & Requirements</div>
-              </div>
+              <span className="text-[10px] font-bold text-emerald-400 bg-emerald-950 px-2.5 py-1 rounded-lg border border-emerald-800">
+                ลงประกาศ ➜
+              </span>
             </Link>
           </div>
 
@@ -336,7 +347,7 @@ export default function HomePage() {
               )}
             </div>
           ) : (
-            /* Default Dashboard View (Exact Match to Reference Screenshot, Styled in Light Green & Black) */
+            /* Default Dashboard View */
             <div className="space-y-9">
               {/* Section 1: Recommended for you */}
               <section className="space-y-3">
@@ -509,11 +520,6 @@ export default function HomePage() {
         }}
         onDeleteBook={handleDeleteBook}
         onSelectBook={(book) => setSelectedBook(book)}
-      />
-
-      <ProjectDocModal
-        isOpen={isProjectDocOpen}
-        onClose={() => setIsProjectDocOpen(false)}
       />
 
       <FilterDrawer

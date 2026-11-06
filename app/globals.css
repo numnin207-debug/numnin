@@ -3,14 +3,14 @@
 @tailwind utilities;
 
 :root {
-  --background: #090e0c;
+  --background: #080d0b;
   --foreground: #f0f7f3;
   --accent-green: #34d399;
 }
 
 body {
   color: var(--foreground);
-  background-color: #080d0b;
+  background-color: #070b09;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -44,44 +44,47 @@ body {
   scrollbar-width: none;
 }
 
-/* Realistic 3D Book Layout Styles */
-.book-container {
-  perspective: 1600px;
-}
-
-.book-shadow {
+/* Realistic Book Cover Styles */
+.book-cover {
   box-shadow: 
-    0 25px 50px -12px rgba(0, 0, 0, 0.7),
-    0 0 60px -10px rgba(74, 222, 128, 0.15);
+    -12px 0 25px -4px rgba(0, 0, 0, 0.8),
+    15px 25px 45px -10px rgba(0, 0, 0, 0.9),
+    0 0 60px -5px rgba(34, 197, 94, 0.2);
+  background: radial-gradient(circle at 50% 30%, #15221a 0%, #0c1410 70%, #070c0a 100%);
+  position: relative;
 }
 
-.book-spine-divider {
+.book-cover-spine {
   background: linear-gradient(
-    90deg, 
-    rgba(0, 0, 0, 0.3) 0%, 
-    rgba(255, 255, 255, 0.05) 45%, 
-    rgba(0, 0, 0, 0.4) 50%, 
-    rgba(255, 255, 255, 0.05) 55%, 
-    rgba(0, 0, 0, 0.25) 100%
+    90deg,
+    #050807 0%,
+    #142018 20%,
+    #0a100c 50%,
+    #18261d 80%,
+    #060a08 100%
   );
+  box-shadow: inset -3px 0 10px rgba(0, 0, 0, 0.8);
 }
 
-.book-page-lines {
-  background-image: repeating-linear-gradient(
-    transparent,
-    transparent 27px,
-    rgba(74, 222, 128, 0.08) 28px
-  );
+.book-gold-border {
+  border: 2px solid rgba(74, 222, 128, 0.4);
+  box-shadow: inset 0 0 15px rgba(34, 197, 94, 0.15), 0 0 15px rgba(34, 197, 94, 0.1);
 }
 
 .book-ribbon {
   position: absolute;
-  top: -12px;
-  right: 48px;
-  width: 28px;
-  height: 75px;
-  background: linear-gradient(135deg, #22c55e, #16a34a);
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
-  z-index: 30;
-  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 85%, 0 100%);
+  top: -15px;
+  right: 42px;
+  width: 32px;
+  height: 85px;
+  background: linear-gradient(135deg, #4ade80, #16a34a);
+  box-shadow: 0 6px 15px rgba(0, 0, 0, 0.6);
+  z-index: 40;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 82%, 0 100%);
+}
+
+.foil-text {
+  background: linear-gradient(135deg, #bbf7d0 0%, #4ade80 40%, #16a34a 70%, #86efac 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
 }

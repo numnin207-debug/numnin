@@ -2,30 +2,27 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname } from 'next/navigation';
 import {
   Repeat,
   Home,
-  BookOpen,
   PlusCircle,
   MessageSquare,
   User as UserIcon,
   LogOut,
   LogIn,
-  Layers,
   MapPin,
-  Bell,
-  Search,
-  Sparkles,
   ShieldCheck,
-  ChevronDown
+  ChevronDown,
+  Sparkles,
+  ShieldAlert,
+  GraduationCap
 } from 'lucide-react';
 import { useAuth } from '@/lib/authContext';
 import { CAMPUS_LOCATIONS } from '@/lib/mockData';
 
 export default function Navbar() {
   const pathname = usePathname();
-  const router = useRouter();
   const { currentUser } = useAuth();
   const [selectedCampus, setSelectedCampus] = useState(CAMPUS_LOCATIONS[0]);
   const [showCampusDropdown, setShowCampusDropdown] = useState(false);
@@ -35,7 +32,6 @@ export default function Navbar() {
     { href: '/', label: 'ตลาดย่อย (Market)', icon: Home },
     { href: '/swaps', label: 'สถานะแลกเปลี่ยน (Swaps)', icon: Repeat },
     { href: '/messages', label: 'ข้อความ (Chat)', icon: MessageSquare },
-    { href: '/project-report', label: 'เอกสาร DIT204/205', icon: Layers },
   ];
 
   return (
@@ -137,8 +133,10 @@ export default function Navbar() {
                 className="flex items-center gap-2 p-1 pl-2 bg-[#121915] hover:bg-[#18221d] rounded-2xl border border-emerald-900/60 transition-colors"
               >
                 <div className="text-right hidden sm:block">
-                  <div className="text-xs font-bold text-white truncate max-w-[100px]">{currentUser.name}</div>
-                  <div className="text-[10px] text-emerald-400 font-mono">{currentUser.studentId}</div>
+                  <div className="text-xs font-bold text-white truncate max-w-[120px]">{currentUser.name}</div>
+                  <div className="text-[10px] text-emerald-400 font-mono">
+                    {currentUser.role === 'admin' ? '🛡️ ผู้ดูแลระบบ' : currentUser.role === 'faculty' ? '📚 อาจารย์/หอสมุด' : '🎓 นักศึกษา'}
+                  </div>
                 </div>
                 <img
                   src={currentUser.avatar}
@@ -154,8 +152,10 @@ export default function Navbar() {
                       <span className="font-bold text-xs text-white truncate">{currentUser.name}</span>
                       <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
                     </div>
-                    <p className="text-[11px] text-slate-400 truncate mt-0.5">{currentUser.faculty}</p>
-                    <p className="text-[10px] text-emerald-400 font-mono mt-0.5">{currentUser.email}</p>
+                    <p className="text-[11px] text-emerald-400 font-bold mt-0.5">
+                      {currentUser.roleTitle || 'นักศึกษา'}
+                    </p>
+                    <p className="text-[10px] text-slate-400 font-mono mt-0.5">{currentUser.email}</p>
                   </div>
 
                   <div className="py-1 space-y-0.5 text-xs">
@@ -165,7 +165,7 @@ export default function Navbar() {
                       className="flex items-center gap-2 px-3 py-2 rounded-xl text-slate-300 hover:text-white hover:bg-emerald-950/60 transition-colors"
                     >
                       <UserIcon className="w-3.5 h-3.5 text-emerald-400" />
-                      <span>ข้อมูลโปรไฟล์นักศึกษา</span>
+                      <span>โปรไฟล์และจัดการสิทธิ์</span>
                     </Link>
                     <Link
                       href="/swaps"
@@ -176,12 +176,12 @@ export default function Navbar() {
                       <span>การแลกเปลี่ยนและนัดรับของฉัน</span>
                     </Link>
                     <Link
-                      href="/project-report"
+                      href="/login"
                       onClick={() => setShowUserDropdown(false)}
                       className="flex items-center gap-2 px-3 py-2 rounded-xl text-slate-300 hover:text-white hover:bg-emerald-950/60 transition-colors"
                     >
-                      <Layers className="w-3.5 h-3.5 text-emerald-400" />
-                      <span>รายงานแผนโครงการ DIT204/205</span>
+                      <ShieldAlert className="w-3.5 h-3.5 text-emerald-400" />
+                      <span>สลับสิทธิ์การเข้าถึง (สลับกลุ่ม)</span>
                     </Link>
                     <Link
                       href="/logout"
