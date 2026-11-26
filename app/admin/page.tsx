@@ -545,25 +545,25 @@ export default function AdminDashboardPage() {
       <div className="flex-1 flex flex-col min-w-0 overflow-y-auto">
         
         {/* Top Header */}
-        <header className="h-16 bg-white/90 backdrop-blur-md border-b border-stone-200 px-6 flex items-center justify-between sticky top-0 z-30 shadow-xs">
-          <div className="flex items-center gap-2">
-            <span className="text-xs text-stone-500">ม.รังสิต Admin Portal</span>
-            <span className="text-stone-300">/</span>
-            <span className="text-xs font-bold text-stone-800 uppercase tracking-wider">
+        <header className="h-14 sm:h-16 bg-white/90 backdrop-blur-md border-b border-stone-200 px-3 sm:px-6 flex items-center justify-between gap-2 sticky top-0 z-30 shadow-xs">
+          <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
+            <span className="text-xs text-stone-500 hidden sm:inline shrink-0">ม.รังสิต Admin Portal</span>
+            <span className="text-stone-300 hidden sm:inline">/</span>
+            <span className="text-xs font-bold text-stone-800 uppercase tracking-wider truncate">
               {activeTab === 'overview'
                 ? 'ภาพรวมระบบ'
                 : activeTab === 'users'
                 ? 'จัดการบัญชีผู้ใช้'
                 : activeTab === 'posts'
-                ? 'ตรวจสอบ แก้ไข และลบโพสต์หนังสือ'
+                ? 'จัดการโพสต์หนังสือ'
                 : 'จัดการรายงานปัญหา'}
             </span>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
             <button
               onClick={fetchLiveData}
-              className="px-3 py-1.5 rounded-lg bg-stone-100 hover:bg-stone-200 border border-stone-200 text-stone-700 text-xs font-semibold flex items-center gap-1.5 transition-colors"
+              className="px-2.5 sm:px-3 py-1.5 rounded-lg bg-stone-100 hover:bg-stone-200 border border-stone-200 text-stone-700 text-xs font-semibold flex items-center gap-1.5 transition-colors"
               title="ซิงค์ข้อมูลล่าสุดจาก Supabase"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${syncing ? 'animate-spin text-amber-600' : ''}`} />
@@ -573,9 +573,10 @@ export default function AdminDashboardPage() {
             <Link
               href="/"
               target="_blank"
-              className="px-3 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-800 text-xs font-bold flex items-center gap-1.5 transition-colors"
+              className="px-2.5 sm:px-3 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-800 text-xs font-bold flex items-center gap-1.5 transition-colors whitespace-nowrap"
             >
-              <span>ดูหน้าเว็บหลัก</span>
+              <span className="hidden sm:inline">ดูหน้าเว็บหลัก</span>
+              <span className="sm:hidden">หน้าหลัก</span>
               <ExternalLink className="w-3.5 h-3.5" />
             </Link>
 
@@ -587,14 +588,68 @@ export default function AdminDashboardPage() {
             <button
               onClick={handleLogout}
               className="md:hidden p-2 rounded-lg bg-red-50 text-red-600 border border-red-200 text-xs"
+              title="ออกจากระบบแอดมิน"
             >
               <LogOut className="w-4 h-4" />
             </button>
           </div>
         </header>
 
+        {/* Mobile Navigation Tabs (แสดงเฉพาะหน้าจอมือถือ < 768px แทน Sidebar) */}
+        <nav className="md:hidden bg-white border-b border-stone-200 px-3 py-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar sticky top-14 z-20">
+          <button
+            onClick={() => setActiveTab('overview')}
+            className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap flex items-center gap-1.5 transition-all ${
+              activeTab === 'overview'
+                ? 'bg-amber-600 text-white shadow-sm'
+                : 'bg-stone-100 text-stone-600 hover:text-stone-900'
+            }`}
+          >
+            <LayoutDashboard className="w-3.5 h-3.5" />
+            <span>ภาพรวม</span>
+          </button>
+          <button
+            onClick={() => setActiveTab('users')}
+            className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap flex items-center gap-1.5 transition-all ${
+              activeTab === 'users'
+                ? 'bg-amber-600 text-white shadow-sm'
+                : 'bg-stone-100 text-stone-600 hover:text-stone-900'
+            }`}
+          >
+            <Users className="w-3.5 h-3.5" />
+            <span>ผู้ใช้ ({usersList.length})</span>
+          </button>
+          <button
+            onClick={() => setActiveTab('posts')}
+            className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap flex items-center gap-1.5 transition-all ${
+              activeTab === 'posts'
+                ? 'bg-amber-600 text-white shadow-sm'
+                : 'bg-stone-100 text-stone-600 hover:text-stone-900'
+            }`}
+          >
+            <BookOpen className="w-3.5 h-3.5" />
+            <span>โพสต์ ({booksList.length})</span>
+          </button>
+          <button
+            onClick={() => setActiveTab('reports')}
+            className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap flex items-center gap-1.5 transition-all ${
+              activeTab === 'reports'
+                ? 'bg-amber-600 text-white shadow-sm'
+                : 'bg-stone-100 text-stone-600 hover:text-stone-900'
+            }`}
+          >
+            <AlertTriangle className="w-3.5 h-3.5" />
+            <span>รายงาน</span>
+            {pendingReportsCount > 0 && (
+              <span className="px-1.5 py-0.2 rounded-full bg-red-600 text-white text-[10px] font-bold">
+                {pendingReportsCount}
+              </span>
+            )}
+          </button>
+        </nav>
+
         {/* Content Body */}
-        <main className="p-6 max-w-7xl w-full mx-auto space-y-6">
+        <main className="p-3 sm:p-6 max-w-7xl w-full mx-auto space-y-5 sm:space-y-6">
 
           {/* Toast Notification Banner */}
           {toastMsg && (
@@ -1624,7 +1679,7 @@ export default function AdminDashboardPage() {
           onClick={() => setEditingBook(null)}
         >
           <div
-            className="bg-white border border-stone-200 rounded-3xl max-w-lg w-full p-6 shadow-2xl space-y-4"
+            className="bg-white border border-stone-200 rounded-3xl max-w-lg w-full max-h-[92vh] overflow-y-auto p-5 sm:p-6 shadow-2xl space-y-4"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between border-b border-stone-200 pb-3">

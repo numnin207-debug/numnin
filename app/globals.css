@@ -16,6 +16,12 @@
   --rsu-cream: #FAF5E8;
 }
 
+html,
+body {
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
 body {
   color: #2D1A10;
   background-color: #D2B792;

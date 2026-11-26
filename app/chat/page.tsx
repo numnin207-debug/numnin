@@ -79,6 +79,9 @@ export default function ChatPage() {
   const [loadingMessages, setLoadingMessages] = useState(true);
   const [roomSearch, setRoomSearch] = useState('');
 
+  // Mobile view state: toggle between room list and active chat on small screens (< md)
+  const [mobileShowChat, setMobileShowChat] = useState(false);
+
   // RSU Meet-up Spot controls
   const [selectedSpot, setSelectedSpot] = useState(RSU_MEETING_SPOTS[0]);
   const [meetTime, setMeetTime] = useState('15:00 น.');
@@ -105,6 +108,7 @@ export default function ChatPage() {
       const partnerId = qSellerId || '';
       const rKey = `${qBookId}:${partnerId || 'default'}`;
       setActiveRoomKey(rKey);
+      setMobileShowChat(true);
       setPendingRoom({
         bookId: qBookId,
         bookTitle: qTitle || 'หนังสือเรียน ม.รังสิต',
@@ -529,12 +533,12 @@ export default function ChatPage() {
         </div>
       </header>
 
-      {/* ── Main Split Chat Container ── */}
-      <main className="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6">
-        <div className="bg-[#FFFDF9] rounded-3xl border border-[#D5B892] shadow-2xl overflow-hidden flex flex-col md:flex-row h-[calc(100vh-128px)] min-h-[560px]">
+      {/* ── Main Split Chat Container (Responsive: 1-pane on Mobile, 2-pane on Desktop) ── */}
+      <main className="flex-1 max-w-7xl w-full mx-auto p-2 sm:p-4 lg:p-6">
+        <div className="bg-[#FFFDF9] rounded-2xl sm:rounded-3xl border border-[#D5B892] shadow-2xl overflow-hidden flex flex-col md:flex-row h-[calc(100dvh-82px)] md:h-[calc(100vh-128px)] min-h-[480px]">
           
           {/* ── LEFT SIDEBAR: รายการห้องแชทแยกตามคู่สนทนาและหนังสือ ── */}
-          <aside className="w-full md:w-80 lg:w-96 border-b md:border-b-0 md:border-r border-[#E5D3B8] flex flex-col bg-[#FAF5E8]/60 shrink-0 max-h-60 md:max-h-none">
+          <aside className={`${mobileShowChat && activeRoom ? 'hidden md:flex' : 'flex'} w-full md:w-80 lg:w-96 md:border-r border-[#E5D3B8] flex-col bg-[#FAF5E8]/60 shrink-0 flex-1 md:flex-none overflow-hidden`}>
             <div className="p-4 border-b border-[#E5D3B8] bg-[#FAF5E8]">
               <div className="flex items-center justify-between mb-3">
                 <h2 className="text-sm font-black text-[#24140E] flex items-center gap-2">
@@ -585,6 +589,7 @@ export default function ChatPage() {
                       key={room.roomKey}
                       onClick={() => {
                         setActiveRoomKey(room.roomKey);
+                        setMobileShowChat(true);
                         if (room.unreadCount > 0) {
                           markRoomAsRead(room.bookId, room.partnerId);
                         }
@@ -641,7 +646,7 @@ export default function ChatPage() {
           </aside>
 
           {/* ── RIGHT PANEL: ประวัติข้อความแชทสด (Supabase Realtime) ── */}
-          <section className="flex-1 flex flex-col min-w-0 bg-[#FDFBF7]">
+          <section className={`${mobileShowChat && activeRoom ? 'flex' : 'hidden md:flex'} flex-1 flex-col min-w-0 bg-[#FDFBF7] overflow-hidden`}>
             {!activeRoom ? (
               <div className="flex-1 flex flex-col items-center justify-center p-8 text-center text-stone-400">
                 <MessageCircle className="w-14 h-14 mb-3 opacity-30 text-[#E58A2B]" />
@@ -653,12 +658,21 @@ export default function ChatPage() {
             ) : (
               <>
                 {/* Active Chat Header */}
-                <div className="p-4 bg-[#24140E] text-white flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#3D2517]">
-                  <div className="flex items-center gap-3 min-w-0">
+                <div className="p-3 sm:p-4 bg-[#24140E] text-white flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 border-b border-[#3D2517]">
+                  <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+                    {/* Mobile Back to Rooms Button */}
+                    <button
+                      type="button"
+                      onClick={() => setMobileShowChat(false)}
+                      className="md:hidden p-2 rounded-xl bg-[#1D100A] hover:bg-[#2A180F] border border-[#4A2D1C] text-amber-300 shrink-0"
+                      title="กลับไปรายการห้องแชท"
+                    >
+                      <ArrowLeft className="w-4 h-4" />
+                    </button>
                     <img
                       src={activeRoom.coverUrl}
                       alt={activeRoom.bookTitle}
-                      className="w-10 h-13 rounded-lg object-cover shrink-0 border border-amber-400/30"
+                      className="w-9 h-12 sm:w-10 sm:h-13 rounded-lg object-cover shrink-0 border border-amber-400/30"
                     />
                     <div className="min-w-0">
                       <h3 className="text-sm font-black text-white truncate">
@@ -721,15 +735,16 @@ export default function ChatPage() {
                 </div>
 
                 {/* RSU Meet-up Spot Quick Bar */}
-                <div className="px-4 py-2.5 bg-[#FAF5E8] border-b border-[#E5D3B8] flex items-center gap-2 flex-wrap text-xs">
-                  <span className="font-bold text-[#24140E] flex items-center gap-1 shrink-0">
+                <div className="px-3 sm:px-4 py-2 bg-[#FAF5E8] border-b border-[#E5D3B8] flex items-center gap-1.5 sm:gap-2 flex-wrap text-xs">
+                  <span className="font-bold text-[#24140E] flex items-center gap-1 shrink-0 text-[11px] sm:text-xs">
                     <MapPin className="w-3.5 h-3.5 text-[#E58A2B]" />
-                    ปักหมุดนัดรับใน ม.รังสิต:
+                    <span className="hidden sm:inline">ปักหมุดนัดรับใน ม.รังสิต:</span>
+                    <span className="sm:hidden">จุดนัดรับ:</span>
                   </span>
                   <select
                     value={selectedSpot}
                     onChange={(e) => setSelectedSpot(e.target.value)}
-                    className="py-1 px-2.5 rounded-lg border border-[#D5B892] bg-white text-[11px] text-black focus:outline-none focus:border-[#E58A2B]"
+                    className="flex-1 sm:flex-none min-w-[140px] max-w-full py-1 px-2 rounded-lg border border-[#D5B892] bg-white text-[11px] text-black focus:outline-none focus:border-[#E58A2B]"
                   >
                     {RSU_MEETING_SPOTS.map((spot) => (
                       <option key={spot} value={spot}>

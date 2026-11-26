@@ -239,29 +239,29 @@ export default function MyPostsPage() {
           1. HEADER (แถบเมนูด้านบน - DARK WOOD TEXTURE เข้าชุดกับหน้าหลัก)
       ══════════════════════════════════════════════════════════════════════ */}
       <header className="bg-dark-wood sticky top-0 z-40 border-b border-[#3D2517] shadow-lg">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-18 flex items-center justify-between gap-4 py-3">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 flex items-center justify-between gap-2 sm:gap-4 py-2.5 sm:py-3">
           {/* โลโก้ BookLoop */}
-          <Link href="/" className="flex items-center gap-2.5 shrink-0 group">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#E58A2B] via-[#C97217] to-[#A45708] flex items-center justify-center shadow-lg group-hover:scale-105 transition-transform border border-amber-400/30">
-              <BookOpen className="w-5 h-5 text-white" />
+          <Link href="/" className="flex items-center gap-2 sm:gap-2.5 shrink-0 group">
+            <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-[#E58A2B] via-[#C97217] to-[#A45708] flex items-center justify-center shadow-lg group-hover:scale-105 transition-transform border border-amber-400/30">
+              <BookOpen className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
             </div>
             <div>
-              <span className="text-2xl font-black tracking-tight text-white">
+              <span className="text-lg sm:text-2xl font-black tracking-tight text-white leading-none block">
                 Book<span className="text-[#E58A2B]">Loop</span>
               </span>
-              <span className="block text-[10px] text-amber-200/80 font-medium tracking-wider uppercase">
+              <span className="hidden sm:block text-[10px] text-amber-200/80 font-medium tracking-wider uppercase">
                 Rangsit University
               </span>
             </div>
           </Link>
 
           {/* เมนูขวา */}
-          <div className="flex items-center gap-2 sm:gap-2.5">
+          <div className="flex items-center gap-1.5 sm:gap-2.5">
             <Link
               href="/"
-              className="flex items-center gap-1.5 px-3 py-2 rounded-full bg-[#1D100A] hover:bg-[#2A180F] border border-[#4A2D1C] text-[#F5EDD0] hover:text-white text-xs font-bold transition-all"
+              className="flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-2 rounded-full bg-[#1D100A] hover:bg-[#2A180F] border border-[#4A2D1C] text-[#F5EDD0] hover:text-white text-xs font-bold transition-all whitespace-nowrap"
             >
-              <ArrowLeft className="w-3.5 h-3.5 text-[#E58A2B]" />
+              <ArrowLeft className="w-3.5 h-3.5 text-[#E58A2B] shrink-0" />
               <span className="hidden sm:inline">หน้าชั้นวางหนังสือ</span>
               <span className="sm:hidden">หน้าหลัก</span>
             </Link>
@@ -394,17 +394,17 @@ export default function MyPostsPage() {
                 </div>
 
                 {/* Quick Summary Stats */}
-                <div className="grid grid-cols-3 gap-2.5 sm:gap-3 shrink-0">
-                  <div className="px-4 py-3 rounded-2xl bg-black/35 border border-[#8B5026]/70 text-center">
-                    <div className="text-xl sm:text-2xl font-black text-[#F5B865]">{totalCount}</div>
+                <div className="grid grid-cols-3 gap-2 sm:gap-3 shrink-0 w-full lg:w-auto">
+                  <div className="px-2 sm:px-4 py-2.5 sm:py-3 rounded-2xl bg-black/35 border border-[#8B5026]/70 text-center">
+                    <div className="text-lg sm:text-2xl font-black text-[#F5B865]">{totalCount}</div>
                     <div className="text-[10px] sm:text-[11px] text-[#DFC299] font-semibold">โพสต์ทั้งหมด</div>
                   </div>
-                  <div className="px-4 py-3 rounded-2xl bg-black/35 border border-[#8B5026]/70 text-center">
-                    <div className="text-xl sm:text-2xl font-black text-amber-300">{availableCount}</div>
+                  <div className="px-2 sm:px-4 py-2.5 sm:py-3 rounded-2xl bg-black/35 border border-[#8B5026]/70 text-center">
+                    <div className="text-lg sm:text-2xl font-black text-amber-300">{availableCount}</div>
                     <div className="text-[10px] sm:text-[11px] text-[#DFC299] font-semibold">กำลังวางขาย</div>
                   </div>
-                  <div className="px-4 py-3 rounded-2xl bg-black/35 border border-[#8B5026]/70 text-center">
-                    <div className="text-xl sm:text-2xl font-black text-emerald-400">{completedCount}</div>
+                  <div className="px-2 sm:px-4 py-2.5 sm:py-3 rounded-2xl bg-black/35 border border-[#8B5026]/70 text-center">
+                    <div className="text-lg sm:text-2xl font-black text-emerald-400">{completedCount}</div>
                     <div className="text-[10px] sm:text-[11px] text-[#DFC299] font-semibold">ส่งมอบสำเร็จ</div>
                   </div>
                 </div>

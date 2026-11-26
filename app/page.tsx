@@ -412,29 +412,29 @@ export default function BookLoopHomePage() {
     <div className="min-h-screen flex flex-col font-sans select-none bg-light-oak">
 
       {/* ══════════════════════════════════════════════════════════════════════
-          1. HEADER (แถบเมนูด้านบน - DARK WOOD TEXTURE)
+          1. HEADER (แถบเมนูด้านบน - DARK WOOD TEXTURE · รองรับทุกหน้าจอมือถือ)
       ══════════════════════════════════════════════════════════════════════ */}
       <header className="bg-dark-wood sticky top-0 z-40 border-b border-[#3D2517]">
         {/* Main Header Bar */}
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-18 flex items-center justify-between gap-4 py-3">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 flex items-center justify-between gap-2 sm:gap-4 py-2.5 sm:py-3">
 
           {/* ด้านซ้าย: โลโก้ "BookLoop" โมเดิร์น ขาว + ส้มทอง */}
-          <Link href="/" className="flex items-center gap-2.5 shrink-0 group">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#E58A2B] via-[#C97217] to-[#A45708] flex items-center justify-center shadow-lg group-hover:scale-105 transition-transform border border-amber-400/30">
-              <BookOpen className="w-5 h-5 text-white" />
+          <Link href="/" className="flex items-center gap-2 sm:gap-2.5 shrink-0 group">
+            <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-[#E58A2B] via-[#C97217] to-[#A45708] flex items-center justify-center shadow-lg group-hover:scale-105 transition-transform border border-amber-400/30">
+              <BookOpen className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
             </div>
             <div>
-              <span className="text-2xl font-black tracking-tight text-white">
+              <span className="text-lg sm:text-2xl font-black tracking-tight text-white leading-none block">
                 Book<span className="text-[#E58A2B]">Loop</span>
               </span>
-              <span className="block text-[10px] text-amber-200/80 font-medium tracking-wider uppercase">
+              <span className="hidden xs:block sm:block text-[9px] sm:text-[10px] text-amber-200/80 font-medium tracking-wider uppercase">
                 Rangsit University
               </span>
             </div>
           </Link>
 
-          {/* ตรงกลาง: ช่องค้นหา (Search Bar) Real-time */}
-          <div className="flex-1 max-w-xl mx-2 sm:mx-4 relative">
+          {/* ตรงกลาง (Desktop / Tablet): ช่องค้นหา (Search Bar) Real-time */}
+          <div className="hidden md:block flex-1 max-w-xl mx-2 lg:mx-4 relative">
             <Search className="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
@@ -454,15 +454,17 @@ export default function BookLoopHomePage() {
           </div>
 
           {/* ด้านขวา: Admin Dashboard (เฉพาะ admin), ปุ่มลงประกาศ, ไอคอนแชท, โปรไฟล์ผู้ใช้ */}
-          <div className="flex items-center gap-2.5 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
             {/* ปุ่มเมนู Admin Dashboard — แสดงเฉพาะเมื่อ role === 'admin' */}
             {isAdmin && (
               <Link
                 href="/admin"
-                className="flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-red-600 hover:bg-red-500 text-white text-xs font-bold shadow-lg shadow-red-900/30 transition-all border border-red-400/40 whitespace-nowrap"
+                className="flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3.5 py-2 rounded-full bg-red-600 hover:bg-red-500 text-white text-xs font-bold shadow-lg shadow-red-900/30 transition-all border border-red-400/40 whitespace-nowrap"
+                title="Admin Dashboard"
               >
                 <ShieldCheck className="w-4 h-4 shrink-0" />
-                <span>Admin Dashboard</span>
+                <span className="hidden lg:inline">Admin Dashboard</span>
+                <span className="hidden sm:inline lg:hidden">Admin</span>
               </Link>
             )}
 
@@ -473,16 +475,17 @@ export default function BookLoopHomePage() {
                 ? 'bg-[#E58A2B] text-white border-[#E58A2B]'
                 : 'bg-[#1D100A] text-stone-300 border-[#4A2D1C] hover:bg-[#2A180F]'
                 }`}
+              title="ตัวกรองหนังสือ"
             >
               <SlidersHorizontal className="w-4 h-4" />
-              <span className="hidden sm:inline">ตัวกรอง</span>
+              <span className="hidden lg:inline">ตัวกรอง</span>
             </button>
 
             {/* ปุ่ม "โพสต์ของฉัน" — แสดงเมื่อผู้ใช้ล็อกอินแล้ว */}
             {currentUser && (
               <Link
                 href="/my-posts"
-                className="hidden sm:flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#1D100A] hover:bg-[#2A180F] border border-[#4A2D1C] hover:border-[#E58A2B] text-[#F5EDD0] hover:text-white text-xs font-bold transition-all whitespace-nowrap"
+                className="hidden sm:flex items-center gap-1.5 px-3 py-2 rounded-full bg-[#1D100A] hover:bg-[#2A180F] border border-[#4A2D1C] hover:border-[#E58A2B] text-[#F5EDD0] hover:text-white text-xs font-bold transition-all whitespace-nowrap"
                 title="จัดการประกาศหนังสือของฉัน"
               >
                 <BookOpen className="w-3.5 h-3.5 text-[#E58A2B] shrink-0" />
@@ -499,9 +502,9 @@ export default function BookLoopHomePage() {
                   setIsListingModalOpen(true);
                 }
               }}
-              className="flex items-center gap-1.5 px-4 py-2 rounded-full bg-gradient-to-r from-[#E58A2B] to-[#C97217] hover:from-[#d67b1f] hover:to-[#b66512] text-white text-xs sm:text-sm font-bold shadow-lg shadow-[#E58A2B]/20 hover:shadow-xl hover:shadow-[#E58A2B]/30 transition-all border border-amber-400/30"
+              className="flex items-center gap-1 sm:gap-1.5 px-3 sm:px-4 py-2 rounded-full bg-gradient-to-r from-[#E58A2B] to-[#C97217] hover:from-[#d67b1f] hover:to-[#b66512] text-white text-xs sm:text-sm font-bold shadow-lg shadow-[#E58A2B]/20 hover:shadow-xl hover:shadow-[#E58A2B]/30 transition-all border border-amber-400/30 whitespace-nowrap"
             >
-              <Plus className="w-4 h-4" />
+              <Plus className="w-4 h-4 shrink-0" />
               <span>ลงประกาศ</span>
             </button>
 
@@ -514,7 +517,7 @@ export default function BookLoopHomePage() {
                   router.push('/chat');
                 }
               }}
-              className="p-2.5 rounded-full bg-[#1D100A] hover:bg-[#2A180F] border border-[#4A2D1C] text-stone-300 hover:text-white transition-colors relative"
+              className="p-2 sm:p-2.5 rounded-full bg-[#1D100A] hover:bg-[#2A180F] border border-[#4A2D1C] text-stone-300 hover:text-white transition-colors relative shrink-0"
               title="แชทนัดรับหนังสือ"
             >
               <MessageCircle className="w-4 h-4 text-[#E58A2B]" />
@@ -530,14 +533,14 @@ export default function BookLoopHomePage() {
               <div className="relative">
                 <button
                   onClick={() => setShowProfileMenu(!showProfileMenu)}
-                  className="flex items-center gap-2 p-1.5 rounded-full bg-[#1D100A] border border-[#4A2D1C] hover:border-[#E58A2B] transition-all"
+                  className="flex items-center gap-1.5 sm:gap-2 p-1 sm:p-1.5 rounded-full bg-[#1D100A] border border-[#4A2D1C] hover:border-[#E58A2B] transition-all"
                 >
                   <img
                     src={currentUser.avatar}
                     alt={currentUser.name}
                     className="w-7 h-7 rounded-full bg-stone-700 object-cover"
                   />
-                  <span className="text-xs font-bold text-stone-200 hidden md:inline max-w-[100px] truncate pr-1">
+                  <span className="text-xs font-bold text-stone-200 hidden lg:inline max-w-[100px] truncate pr-1">
                     {currentUser.name}
                   </span>
                 </button>
@@ -590,20 +593,42 @@ export default function BookLoopHomePage() {
                 )}
               </div>
             ) : (
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-1.5 sm:gap-2">
                 <Link
                   href="/login"
-                  className="px-3.5 py-1.5 rounded-full text-xs font-bold text-[#F5EDD0] hover:text-white border border-[#4A2D1C] hover:border-amber-400/40 bg-[#1D100A] transition-all"
+                  className="px-2.5 sm:px-3.5 py-1.5 rounded-full text-xs font-bold text-[#F5EDD0] hover:text-white border border-[#4A2D1C] hover:border-amber-400/40 bg-[#1D100A] transition-all whitespace-nowrap"
                 >
                   เข้าสู่ระบบ
                 </Link>
                 <Link
                   href="/register"
-                  className="hidden sm:inline-block px-3.5 py-1.5 rounded-full text-xs font-bold text-[#24140E] bg-[#E58A2B] hover:bg-[#d67b1f] transition-all"
+                  className="hidden sm:inline-block px-3.5 py-1.5 rounded-full text-xs font-bold text-[#24140E] bg-[#E58A2B] hover:bg-[#d67b1f] transition-all whitespace-nowrap"
                 >
                   สมัครสมาชิก
                 </Link>
               </div>
+            )}
+          </div>
+        </div>
+
+        {/* Mobile Search Bar Row (แสดงเฉพาะหน้าจอมือถือ < 768px เพื่อไม่ให้เบียดแถบด้านบน) */}
+        <div className="md:hidden px-3 pb-2.5">
+          <div className="relative">
+            <Search className="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="ค้นหาชื่อหนังสือ, ผู้แต่ง, รหัสวิชา..."
+              className="w-full pl-10 pr-9 py-2 rounded-full bg-[#180D08]/90 border border-[#4A2D1C] text-xs text-[#FAF5E8] placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-[#E58A2B]/50 focus:border-[#E58A2B] transition-all"
+            />
+            {searchQuery && (
+              <button
+                onClick={() => setSearchQuery('')}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 hover:text-white"
+              >
+                <X className="w-4 h-4" />
+              </button>
             )}
           </div>
         </div>
@@ -1037,12 +1062,12 @@ export default function BookLoopHomePage() {
           onClick={() => setSelectedBookModal(null)}
         >
           <div
-            className="bg-[#FFFDF9] rounded-3xl max-w-xl w-full overflow-hidden shadow-2xl border border-[#D5B892] animate-scaleUp"
+            className="bg-[#FFFDF9] rounded-3xl max-w-xl w-full max-h-[92vh] overflow-y-auto shadow-2xl border border-[#D5B892] animate-scaleUp"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex flex-col sm:flex-row">
               {/* Cover Thumbnail */}
-              <div className="w-full sm:w-5/12 bg-stone-900 p-6 flex items-center justify-center relative">
+              <div className="w-full sm:w-5/12 bg-stone-900 p-4 sm:p-6 flex items-center justify-center relative">
                 <img
                   src={selectedBookModal.imageUrl}
                   alt={selectedBookModal.title}
@@ -1053,12 +1078,12 @@ export default function BookLoopHomePage() {
                       img.src = generateCoverSvgUri(selectedBookModal.courseCode || 'DIT205');
                     }
                   }}
-                  className="w-40 aspect-[3/4] object-cover rounded shadow-2xl"
+                  className="w-28 sm:w-40 aspect-[3/4] object-cover rounded shadow-2xl"
                 />
               </div>
 
               {/* Info Details */}
-              <div className="w-full sm:w-7/12 p-6 flex flex-col justify-between">
+              <div className="w-full sm:w-7/12 p-4 sm:p-6 flex flex-col justify-between">
                 <div>
                   <div className="flex items-center justify-between mb-2">
                     <span className="text-xs font-mono font-bold px-2 py-0.5 rounded bg-[#E58A2B]/20 text-[#C97217]">
