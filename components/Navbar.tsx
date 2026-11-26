@@ -129,7 +129,18 @@ export default function Navbar() {
         </nav>
 
         {/* Action Buttons & User Section */}
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-2 sm:gap-2.5">
+          {/* ปุ่ม "โพสต์ของฉัน" สำหรับมือถือ/แท็บเล็ต (แสดงเมื่อผู้ใช้ล็อกอินแล้ว) */}
+          {currentUser && (
+            <Link
+              href="/my-posts"
+              className="lg:hidden flex items-center gap-1 bg-[#141E33] hover:bg-[#1E2C4A] text-[#CDEBDD] hover:text-white text-xs font-bold py-2 px-2.5 rounded-xl border border-[#2FB57F]/40 transition-all whitespace-nowrap"
+            >
+              <BookOpen className="w-3.5 h-3.5 text-[#2FB57F] shrink-0" />
+              <span>โพสต์ของฉัน</span>
+            </Link>
+          )}
+
           {/* Admin Dashboard button — visible ONLY when role === 'admin' */}
           {currentUser?.role === 'admin' && (
             <Link

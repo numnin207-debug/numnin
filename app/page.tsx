@@ -654,6 +654,17 @@ export default function BookLoopHomePage() {
                 </button>
               );
             })}
+
+            {/* ปุ่ม "โพสต์ของฉัน" บนแถบเมนูมือถือ (แสดงเมื่อผู้ใช้ล็อกอินแล้ว) */}
+            {currentUser && (
+              <Link
+                href="/my-posts"
+                className="sm:hidden ml-auto shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap bg-[#2B170E] hover:bg-[#3A2016] text-[#F5B865] border border-[#E58A2B]/50 flex items-center gap-1.5 shadow-sm transition-all"
+              >
+                <BookOpen className="w-3.5 h-3.5 text-[#E58A2B]" />
+                <span>โพสต์ของฉัน</span>
+              </Link>
+            )}
           </div>
         </div>
       </header>

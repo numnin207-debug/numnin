@@ -509,7 +509,14 @@ export default function ChatPage() {
             </Link>
           </div>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-1.5 sm:gap-2.5">
+            <Link
+              href="/my-posts"
+              className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full bg-[#1D100A] hover:bg-[#2A180F] border border-[#4A2D1C] hover:border-[#E58A2B] text-[#F5EDD0] hover:text-white text-xs font-bold transition-all whitespace-nowrap"
+            >
+              <BookOpen className="w-3.5 h-3.5 text-[#E58A2B] shrink-0" />
+              <span>โพสต์ของฉัน</span>
+            </Link>
             {isAdmin && (
               <Link
                 href="/admin"
