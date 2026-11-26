@@ -23,7 +23,7 @@ interface ChatModalProps {
   onClose: () => void;
   currentUser: User | null;
   initialChatId?: string;
-  onSwapUpdated: () => void;
+  onSwapUpdated?: () => void;
 }
 
 export default function ChatModal({

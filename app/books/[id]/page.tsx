@@ -6,6 +6,8 @@ import { useParams, useRouter } from 'next/navigation';
 import Navbar from '@/components/Navbar';
 import { Book, User } from '@/lib/types';
 import { useAuth } from '@/lib/authContext';
+import { getBookById, getBooks, updateBookStatus, updateBook } from '@/lib/storage';
+import { generateCoverSvgUri } from '@/lib/textbookCovers';
 import {
   ArrowLeft,
   Repeat,
@@ -20,7 +22,11 @@ import {
   Calendar,
   Sparkles,
   BookOpen,
-  DollarSign
+  DollarSign,
+  CheckCircle2,
+  Edit3,
+  X,
+  Save,
 } from 'lucide-react';
 
 export default function BookDetailPage() {
@@ -31,21 +37,61 @@ export default function BookDetailPage() {
   const [relatedBooks, setRelatedBooks] = useState<Book[]>([]);
   const [loading, setLoading] = useState(true);
 
+  // Edit Book Modal State (ราคา, ข้อมูล, ประเภท)
+  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+  const [editTitle, setEditTitle] = useState('');
+  const [editAuthor, setEditAuthor] = useState('');
+  const [editType, setEditType] = useState<'sale' | 'swap' | 'free'>('sale');
+  const [editPrice, setEditPrice] = useState('0');
+  const [editDescription, setEditDescription] = useState('');
+  const [savingEdit, setSavingEdit] = useState(false);
+
+  const handleOpenEdit = () => {
+    if (!book) return;
+    setEditTitle(book.title);
+    setEditAuthor(book.author);
+    setEditType(book.type);
+    setEditPrice(String(book.price || 0));
+    setEditDescription(book.description || '');
+    setIsEditModalOpen(true);
+  };
+
+  const handleSaveEdit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!book) return;
+    setSavingEdit(true);
+    try {
+      const parsedPrice = editType === 'sale' ? Math.max(0, Number(editPrice || 0)) : 0;
+      const updated = await updateBook(book.id, {
+        title: editTitle.trim(),
+        author: editAuthor.trim(),
+        type: editType,
+        price: parsedPrice,
+        description: editDescription.trim(),
+      });
+      if (updated) {
+        setBook((prev) => (prev ? { ...prev, ...updated } : prev));
+        alert(`✓ บันทึกการแก้ไขราคาและข้อมูลหนังสือเรียบร้อยแล้ว (ราคาใหม่: ฿${parsedPrice})`);
+      }
+      setIsEditModalOpen(false);
+    } catch (err: any) {
+      alert(err.message || 'ไม่สามารถแก้ไขข้อมูลได้');
+    } finally {
+      setSavingEdit(false);
+    }
+  };
+
   useEffect(() => {
     async function loadBook() {
       try {
         setLoading(true);
-        const res = await fetch(`/api/books/${params.id}`);
-        const data = await res.json();
-        if (data.success && data.book) {
-          setBook(data.book);
+        const found = await getBookById(String(params.id));
+        if (found) {
+          setBook(found);
 
-          // Load related books
-          const allRes = await fetch(`/api/books?faculty=${encodeURIComponent(data.book.faculty)}`);
-          const allData = await allRes.json();
-          if (allData.success) {
-            setRelatedBooks(allData.books.filter((b: Book) => b.id !== data.book.id).slice(0, 4));
-          }
+          // Load related books from Supabase
+          const allBooks = await getBooks();
+          setRelatedBooks(allBooks.filter((b: Book) => b.id !== found.id).slice(0, 4));
         }
       } catch (err) {
         console.error(err);
@@ -58,24 +104,17 @@ export default function BookDetailPage() {
     }
   }, [params.id]);
 
-  const handleStartChat = async () => {
+  const handleStartChat = () => {
     if (!book) return;
-    try {
-      const res = await fetch('/api/chats', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          buyerId: currentUser?.id || 'user-me',
-          sellerId: book.sellerId,
-          bookId: book.id,
-        }),
-      });
-      const data = await res.json();
-      router.push('/messages');
-    } catch (err) {
-      console.error(err);
-      router.push('/messages');
+    if (!currentUser) {
+      router.push('/login?reason=chat_required');
+      return;
     }
+    const sellerName = book.seller?.name || book.author || 'เจ้าของหนังสือ (RSU)';
+    const sellerId = book.user_id || book.seller?.id || '';
+    router.push(
+      `/chat?bookId=${encodeURIComponent(book.id)}&title=${encodeURIComponent(book.title)}&seller=${encodeURIComponent(sellerName)}&sellerId=${encodeURIComponent(sellerId)}`
+    );
   };
 
   if (loading) {
@@ -143,6 +182,13 @@ export default function BookDetailPage() {
               <img
                 src={book.imageUrl}
                 alt={book.title}
+                onError={(e) => {
+                  const img = e.currentTarget;
+                  if (!img.dataset.fallbackApplied) {
+                    img.dataset.fallbackApplied = 'true';
+                    img.src = generateCoverSvgUri(book.courseCode || 'DIT205');
+                  }
+                }}
                 className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
               />
               <div className="absolute top-3 left-3 flex flex-col gap-1.5 items-start">
@@ -276,13 +322,13 @@ export default function BookDetailPage() {
                   />
                   <div>
                     <div className="flex items-center gap-1.5">
-                      <span className="font-bold text-sm text-white">{book.seller?.name}</span>
+                      <span className="font-bold text-sm text-white">{book.seller?.name || book.author}</span>
                       <span className="text-[10px] font-bold bg-emerald-950 text-emerald-400 border border-emerald-800/80 px-1.5 py-0.5 rounded-full flex items-center gap-0.5">
                         <ShieldCheck className="w-3 h-3" /> นักศึกษาจริง
                       </span>
                     </div>
                     <p className="text-xs text-slate-400">
-                      รหัส {book.seller?.studentId} • {book.seller?.faculty}
+                      {book.seller?.email ? book.seller.email : (book.seller?.studentId ? `รหัส ${book.seller.studentId}` : 'นักศึกษา ม.รังสิต')} • {book.seller?.faculty || book.faculty}
                     </p>
                     <div className="flex items-center gap-1 text-[11px] text-amber-400 font-bold mt-0.5">
                       <Star className="w-3 h-3 fill-amber-400 text-amber-400" />
@@ -299,8 +345,51 @@ export default function BookDetailPage() {
               </div>
             </div>
 
-            {/* CTA: Chat & Schedule Meetup */}
-            <div className="pt-2">
+            {/* CTA: Chat & Schedule Meetup / Delivery Confirmation / Edit Price */}
+            <div className="pt-2 space-y-2">
+              {book.status === 'swapped' || book.status === 'completed' ? (
+                <div className="w-full py-3 px-4 rounded-2xl bg-emerald-950/80 border border-emerald-500/50 text-emerald-300 font-bold text-center flex items-center justify-center gap-2">
+                  <CheckCircle2 className="w-5 h-5 text-emerald-400" />
+                  <span>รายการนี้ส่งมอบแล้ว / แลกเปลี่ยนสำเร็จเรียบร้อย</span>
+                </div>
+              ) : currentUser &&
+                (currentUser.role === 'admin' ||
+                  currentUser.id === book.sellerId ||
+                  currentUser.id === book.user_id ||
+                  book.sellerId === 'user-me' ||
+                  (book.seller && (book.seller.id === currentUser.id || book.seller.email === currentUser.email))) ? (
+                <div className="space-y-2">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <button
+                      type="button"
+                      onClick={handleOpenEdit}
+                      className="w-full bg-blue-600 hover:bg-blue-500 text-white font-bold py-2.5 px-4 rounded-xl shadow-md transition-all flex items-center justify-center gap-2 text-xs border border-blue-400/30"
+                    >
+                      <Edit3 className="w-4 h-4" />
+                      <span>แก้ไขราคา / ข้อมูลประกาศ</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        if (
+                          confirm(
+                            `คุณต้องการยืนยันว่าการส่งมอบ/แลกเปลี่ยนหนังสือ "${book.title}" สำเร็จเรียบร้อยแล้วใช่หรือไม่?\n\n(สถานะจะเปลี่ยนเป็น 'ส่งมอบแล้ว / แลกเปลี่ยนสำเร็จ' และนำออกจากชั้นวางหน้าหลัก)`
+                          )
+                        ) {
+                          await updateBookStatus(book.id, 'swapped');
+                          setBook((prev) => (prev ? { ...prev, status: 'swapped' } : null));
+                          alert('🎉 บันทึกสถานะส่งมอบสำเร็จเรียบร้อยแล้ว');
+                        }
+                      }}
+                      className="w-full bg-gradient-to-r from-emerald-600 to-teal-700 hover:from-emerald-500 hover:to-teal-600 text-white font-bold py-2.5 px-4 rounded-xl shadow-md transition-all flex items-center justify-center gap-2 text-xs border border-emerald-400/30"
+                    >
+                      <CheckCircle2 className="w-4 h-4" />
+                      <span>ยืนยันส่งมอบสำเร็จ</span>
+                    </button>
+                  </div>
+                </div>
+              ) : null}
+
               <button
                 onClick={handleStartChat}
                 className="w-full bg-gradient-to-r from-emerald-500 to-teal-400 hover:from-emerald-400 hover:to-teal-300 text-slate-950 font-extrabold py-3.5 px-6 rounded-2xl shadow-glow-sm hover:shadow-glow-green transition-all flex items-center justify-center gap-2 text-sm"
@@ -336,6 +425,114 @@ export default function BookDetailPage() {
                   </div>
                 </Link>
               ))}
+            </div>
+          </div>
+        )}
+        {/* Modal แก้ไขประกาศและราคาหนังสือ (สำหรับเจ้าของโพสต์) */}
+        {isEditModalOpen && book && (
+          <div
+            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm"
+            onClick={() => setIsEditModalOpen(false)}
+          >
+            <div
+              className="bg-[#121c17] rounded-3xl max-w-md w-full p-6 shadow-2xl border border-emerald-800 text-white animate-scaleUp"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="flex items-center justify-between mb-4 pb-3 border-b border-emerald-900/60">
+                <div className="flex items-center gap-2">
+                  <Edit3 className="w-5 h-5 text-emerald-400" />
+                  <h3 className="text-base font-bold text-white">แก้ไขประกาศและราคาหนังสือ</h3>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setIsEditModalOpen(false)}
+                  className="p-1.5 rounded-full text-slate-400 hover:text-white hover:bg-white/10"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+
+              <form onSubmit={handleSaveEdit} className="space-y-3.5 text-xs">
+                <div>
+                  <label className="block font-bold text-slate-200 mb-1">ชื่อหนังสือ</label>
+                  <input
+                    type="text"
+                    value={editTitle}
+                    onChange={(e) => setEditTitle(e.target.value)}
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-emerald-900/80 bg-[#0a100d] text-white focus:outline-none focus:border-emerald-400"
+                    required
+                  />
+                </div>
+
+                <div>
+                  <label className="block font-bold text-slate-200 mb-1">ผู้แต่ง</label>
+                  <input
+                    type="text"
+                    value={editAuthor}
+                    onChange={(e) => setEditAuthor(e.target.value)}
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-emerald-900/80 bg-[#0a100d] text-white focus:outline-none focus:border-emerald-400"
+                    required
+                  />
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="block font-bold text-slate-200 mb-1">รูปแบบการส่งต่อ</label>
+                    <select
+                      value={editType}
+                      onChange={(e: any) => setEditType(e.target.value)}
+                      className="w-full px-3 py-2.5 rounded-xl border border-emerald-900/80 bg-[#0a100d] text-white focus:outline-none focus:border-emerald-400 font-medium"
+                    >
+                      <option value="sale">ขาย (Buy/Sell)</option>
+                      <option value="swap">แลกเปลี่ยน (Swap)</option>
+                      <option value="free">แจกฟรี (Free)</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block font-bold text-emerald-300 mb-1">
+                      ราคาขาย (บาท) {editType !== 'sale' && '(ฟรี/แลก)'}
+                    </label>
+                    <input
+                      type="number"
+                      min="0"
+                      disabled={editType !== 'sale'}
+                      value={editPrice}
+                      onChange={(e) => setEditPrice(e.target.value)}
+                      placeholder="ระบุราคา เช่น 150"
+                      className="w-full px-3 py-2.5 rounded-xl border border-emerald-900/80 bg-[#0a100d] text-white disabled:bg-slate-900/50 disabled:text-slate-500 focus:outline-none focus:border-emerald-400 font-bold"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block font-bold text-slate-200 mb-1">รายละเอียดและสภาพหนังสือ</label>
+                  <textarea
+                    rows={3}
+                    value={editDescription}
+                    onChange={(e) => setEditDescription(e.target.value)}
+                    className="w-full px-3.5 py-2 rounded-xl border border-emerald-900/80 bg-[#0a100d] text-white focus:outline-none focus:border-emerald-400"
+                    placeholder="ระบุสภาพหนังสือ เช่น สภาพดี มีไฮไลต์นิดหน่อย..."
+                  />
+                </div>
+
+                <div className="flex justify-end gap-2 pt-2 border-t border-emerald-900/60">
+                  <button
+                    type="button"
+                    onClick={() => setIsEditModalOpen(false)}
+                    className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold"
+                  >
+                    ยกเลิก
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={savingEdit}
+                    className="px-5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold flex items-center gap-1.5 shadow-md disabled:opacity-50"
+                  >
+                    <Save className="w-4 h-4" />
+                    <span>{savingEdit ? 'กำลังบันทึก...' : 'บันทึกราคาใหม่'}</span>
+                  </button>
+                </div>
+              </form>
             </div>
           </div>
         )}

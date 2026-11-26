@@ -5,324 +5,448 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
   BookOpen,
-  Mail,
-  KeyRound,
-  ShieldCheck,
-  CheckCircle,
-  ArrowRight,
   User as UserIcon,
+  Mail,
+  Lock,
+  Eye,
+  EyeOff,
   GraduationCap,
+  Building,
+  AlertCircle,
+  CheckCircle2,
+  ArrowRight,
   Sparkles,
-  Check
+  Repeat,
+  Tag,
+  Gift,
+  MapPin,
 } from 'lucide-react';
 import { useAuth } from '@/lib/authContext';
-import { FACULTIES } from '@/lib/mockData';
-import { UserRole } from '@/lib/types';
+import { RSU_FACULTIES } from '@/lib/mockData';
 
 export default function RegisterPage() {
   const router = useRouter();
   const { register } = useAuth();
 
-  const [role, setRole] = useState<UserRole>('student');
   const [name, setName] = useState('');
   const [studentId, setStudentId] = useState('');
-  const [faculty, setFaculty] = useState(FACULTIES[1]);
-  const [department, setDepartment] = useState('');
+  const [faculty, setFaculty] = useState(RSU_FACULTIES[0]);
   const [email, setEmail] = useState('');
-  const [step, setStep] = useState<'info' | 'otp'>('info');
-  const [simulatedOtp, setSimulatedOtp] = useState('');
-  const [inputOtp, setInputOtp] = useState('');
+  const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [agreeTerms, setAgreeTerms] = useState(true);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
-  const handleNextToOtp = async (e: React.FormEvent) => {
+  // ตรวจสอบอีเมล @rsu.ac.th แบบ Real-time
+  const cleanEmail = email.trim().toLowerCase();
+  const hasTyped = cleanEmail.length > 0;
+  const isRsuDomain = /^[^\s@]+@rsu\.ac\.th$/i.test(cleanEmail);
+  const isInvalidDomain = hasTyped && cleanEmail.includes('@') && !isRsuDomain;
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
 
-    if (!name || !studentId || !email) {
-      setError('กรุณากรอกข้อมูลสำคัญให้ครบถ้วน');
+    if (!name || !studentId || !email || !password) {
+      setError('กรุณากรอกข้อมูลให้ครบถ้วนทุกช่อง');
       return;
     }
 
-    setLoading(true);
+    if (!isRsuDomain) {
+      setError('กรุณาใช้อีเมลของมหาวิทยาลัยรังสิต (@rsu.ac.th) เท่านั้น');
+      return;
+    }
+
+    if (password.length < 6) {
+      setError('รหัสผ่านต้องมีความยาวอย่างน้อย 6 ตัวอักษร');
+      return;
+    }
+
+    if (password !== confirmPassword) {
+      setError('รหัสผ่านทั้งสองช่องไม่ตรงกัน');
+      return;
+    }
+
+    if (!agreeTerms) {
+      setError('กรุณายอมรับเงื่อนไขและข้อตกลงการใช้งาน');
+      return;
+    }
+
     try {
-      const res = await fetch('/api/auth', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'request-otp', email }),
+      setLoading(true);
+      const res = await register({
+        name: name.trim(),
+        email: cleanEmail,
+        password,
+        studentId: studentId.trim(),
+        faculty,
+        campus: 'มหาวิทยาลัยรังสิต',
+        role: 'student',
       });
-      const data = await res.json();
-      if (!data.success) {
-        setError(data.error || 'กรุณาใช้อีเมลสถาบันการศึกษา (@rsu.ac.th, @*.ac.th)');
+
+      if (res.success) {
+        router.push('/');
       } else {
-        setSimulatedOtp(data.otp);
-        setInputOtp(data.otp);
-        setStep('otp');
+        setError(res.error || 'เกิดข้อผิดพลาดในการสมัครสมาชิก');
       }
     } catch (err: any) {
-      setError(err.message || 'เกิดข้อผิดพลาดในการเชื่อมต่อ');
+      setError(err.message || 'เกิดข้อผิดพลาดในการสมัครสมาชิก');
     } finally {
       setLoading(false);
     }
   };
 
-  const handleCompleteRegister = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (inputOtp !== simulatedOtp) {
-      setError('รหัส OTP ไม่ถูกต้อง กรุณาตรวจสอบอีกครั้ง');
-      return;
-    }
-
-    setLoading(true);
-    const result = await register({
-      name,
-      studentId,
-      faculty,
-      department: department || 'สาขาวิชานวัตกรรมดิจิทัลและปัญญาประดิษฐ์',
-      email,
-      role,
-      roleTitle: role === 'student' ? 'นักศึกษา (Student)' : 'อาจารย์ประจำสาขาวิชา (Faculty)',
-    });
-    setLoading(false);
-
-    if (result.success) {
-      router.push('/');
-    } else {
-      setError(result.error || 'ลงทะเบียนไม่สำเร็จ');
-    }
-  };
-
   return (
-    <div className="min-h-screen bg-[#060907] text-slate-100 flex flex-col justify-center items-center p-4 sm:p-6 lg:p-10 relative overflow-hidden">
-      {/* Background glow */}
-      <div className="absolute top-1/4 right-1/3 w-[500px] h-[500px] bg-emerald-500/10 rounded-full blur-[120px] pointer-events-none" />
-      <div className="absolute bottom-1/4 left-1/3 w-[500px] h-[500px] bg-teal-500/10 rounded-full blur-[120px] pointer-events-none" />
+    <div className="min-h-screen py-10 px-4 flex items-center justify-center bg-light-oak">
+      <div className="w-full max-w-4xl bg-white rounded-3xl overflow-hidden shadow-2xl border border-[#D5B892] flex flex-col md:flex-row">
+        
+        {/* ── Left Side: รูปภาพอินโฟกราฟิกหนังสือ (Book Infographic Illustration) ── */}
+        <div className="w-full md:w-5/12 bg-dark-wood p-6 sm:p-8 text-white flex flex-col justify-between relative overflow-hidden">
+          
+          {/* Background Ambient Glow */}
+          <div className="absolute top-0 right-0 w-64 h-64 bg-[#E58A2B]/15 rounded-full blur-3xl pointer-events-none" />
+          <div className="absolute bottom-0 left-0 w-48 h-48 bg-[#9C743D]/20 rounded-full blur-2xl pointer-events-none" />
 
-      {/* Top Bar Return Link */}
-      <div className="w-full max-w-2xl flex items-center justify-between mb-4 z-10">
-        <Link
-          href="/"
-          className="flex items-center gap-2 text-xs font-semibold text-emerald-400 hover:text-emerald-300 transition-colors"
-        >
-          <ArrowRight className="w-3.5 h-3.5 rotate-180" />
-          <span>กลับสู่หน้าร้านหนังสือ BookLoop</span>
-        </Link>
-        <span className="text-[11px] font-mono text-slate-500">
-          Book Cover Edition • Member Registry
-        </span>
-      </div>
+          {/* Top Brand Logo */}
+          <div className="relative z-10 flex items-center justify-between mb-4">
+            <Link href="/" className="inline-flex items-center gap-2 group">
+              <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#E58A2B] to-[#C97217] flex items-center justify-center shadow-lg group-hover:scale-105 transition-transform border border-amber-400/30">
+                <BookOpen className="w-4.5 h-4.5 text-white" />
+              </div>
+              <span className="text-xl font-black tracking-tight text-white">
+                Book<span className="text-[#E58A2B]">Loop</span>
+              </span>
+            </Link>
+            <span className="text-[10px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-[#E58A2B]/20 text-amber-200 border border-amber-400/30">
+              RSU Edition
+            </span>
+          </div>
 
-      {/* AUTHENTIC HARDCOVER BOOK COVER DESIGN (หน้าปกสมุดลงทะเบียน) */}
-      <div className="w-full max-w-2xl book-cover rounded-[32px] border-4 border-[#1b2b21] p-6 sm:p-10 relative z-10 flex flex-col justify-between overflow-hidden">
-        {/* Ribbon bookmark */}
-        <div className="book-ribbon" />
+          {/* ══════════════════════════════════════════════════════════════════
+              BOOK INFOGRAPHIC ILLUSTRATION (ภาพอินโฟกราฟิกหนังสือ)
+          ══════════════════════════════════════════════════════════════════ */}
+          <div className="relative z-10 my-auto py-2">
+            
+            {/* SVG Visual Book Infographic */}
+            <div className="bg-[#150B07]/80 rounded-2xl p-4 border border-[#4A2D1C] shadow-inner mb-4">
+              <svg viewBox="0 0 320 180" className="w-full h-auto" fill="none" xmlns="http://www.w3.org/2000/svg">
+                {/* Background Grid Accent */}
+                <pattern id="grid-dots" width="16" height="16" patternUnits="userSpaceOnUse">
+                  <circle cx="2" cy="2" r="1" fill="rgba(229,138,43,0.15)" />
+                </pattern>
+                <rect width="320" height="180" fill="url(#grid-dots)" />
 
-        {/* Book Spine */}
-        <div className="absolute left-0 top-0 bottom-0 w-6 book-cover-spine border-r border-emerald-950/60 hidden sm:block" />
+                {/* Floating Loop Arrow Circle */}
+                <circle cx="160" cy="85" r="70" stroke="rgba(229,138,43,0.25)" strokeWidth="2" strokeDasharray="6 4" />
 
-        {/* Gold Border Frame */}
-        <div className="absolute inset-3 sm:inset-5 rounded-[24px] book-gold-border pointer-events-none" />
+                {/* ── STACKED BOOKS (กองหนังสือด้านล่าง) ── */}
+                {/* Book 3 (Bottom - Navy) */}
+                <rect x="75" y="132" width="170" height="16" rx="3" fill="#1C2E4A" stroke="#2D456B" strokeWidth="1.5" />
+                <rect x="235" y="135" width="8" height="10" rx="1" fill="#EDE4D3" />
+                <text x="85" y="144" fill="#88A2C8" fontSize="8" fontFamily="sans-serif" fontWeight="bold">DIT205 DATABASE</text>
 
-        {/* BOOK COVER CONTENT */}
-        <div className="relative z-10 pl-0 sm:pl-4 space-y-5">
-          {/* Cover Header */}
-          <div className="text-center space-y-1.5 pt-2">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#0a100d] border border-emerald-800/60 text-[10px] font-mono font-bold tracking-widest uppercase text-emerald-400">
-              <Sparkles className="w-3 h-3" />
-              <span>Campus Official Registry • Vol. II</span>
+                {/* Book 2 (Middle - Emerald) */}
+                <rect x="85" y="117" width="150" height="16" rx="3" fill="#1B4D36" stroke="#2A7352" strokeWidth="1.5" />
+                <rect x="225" y="120" width="8" height="10" rx="1" fill="#EDE4D3" />
+                <text x="95" y="129" fill="#A3D4BD" fontSize="8" fontFamily="sans-serif" fontWeight="bold">CS201 ALGORITHMS</text>
+
+                {/* Book 1 (Top Open Book - Orange/Gold) */}
+                <g transform="translate(160, 80)">
+                  {/* Left Page */}
+                  <path d="M 0 10 Q -35 -5 -65 5 L -65 -25 Q -35 -35 0 -20 Z" fill="#FAF5E8" stroke="#D5C5A8" strokeWidth="1.2" />
+                  {/* Right Page */}
+                  <path d="M 0 10 Q 35 -5 65 5 L 65 -25 Q 35 -35 0 -20 Z" fill="#FFFDF9" stroke="#D5C5A8" strokeWidth="1.2" />
+                  {/* Spine Center */}
+                  <path d="M 0 -20 L 0 10" stroke="#E58A2B" strokeWidth="3" strokeLinecap="round" />
+                  {/* Gold Bookmark Ribbon */}
+                  <path d="M 0 -20 L 5 20 L 0 16 L -5 20 Z" fill="#E58A2B" />
+                  {/* Page Lines (Left) */}
+                  <line x1="-50" y1="-18" x2="-15" y2="-12" stroke="#C5B598" strokeWidth="1.2" strokeLinecap="round" />
+                  <line x1="-50" y1="-10" x2="-15" y2="-4" stroke="#C5B598" strokeWidth="1.2" strokeLinecap="round" />
+                  <line x1="-50" y1="-2" x2="-20" y2="4" stroke="#C5B598" strokeWidth="1.2" strokeLinecap="round" />
+                  {/* Page Lines (Right) */}
+                  <line x1="15" y1="-12" x2="50" y2="-18" stroke="#C5B598" strokeWidth="1.2" strokeLinecap="round" />
+                  <line x1="15" y1="-4" x2="50" y2="-10" stroke="#C5B598" strokeWidth="1.2" strokeLinecap="round" />
+                  <line x1="20" y1="4" x2="50" y2="-2" stroke="#C5B598" strokeWidth="1.2" strokeLinecap="round" />
+                </g>
+
+                {/* ── 3 LOOP ORBITS (แลกเปลี่ยน - ซื้อขาย - แจกฟรี) ── */}
+                {/* Orbit 1: Swap (Top Left) */}
+                <g transform="translate(60, 45)">
+                  <circle r="18" fill="#1C2E4A" stroke="#3A5E94" strokeWidth="1.5" />
+                  <text x="0" y="3" textAnchor="middle" fill="#CDEBDD" fontSize="10" fontWeight="bold">🔄</text>
+                  <text x="0" y="27" textAnchor="middle" fill="#F5EDD0" fontSize="8" fontWeight="bold">SWAP</text>
+                </g>
+
+                {/* Orbit 2: Sell (Top Right) */}
+                <g transform="translate(260, 45)">
+                  <circle r="18" fill="#5A3215" stroke="#E58A2B" strokeWidth="1.5" />
+                  <text x="0" y="3" textAnchor="middle" fill="#E58A2B" fontSize="10" fontWeight="bold">🏷️</text>
+                  <text x="0" y="27" textAnchor="middle" fill="#F5EDD0" fontSize="8" fontWeight="bold">SELL</text>
+                </g>
+
+                {/* Orbit 3: Free (Bottom Center) */}
+                <g transform="translate(160, 162)">
+                  <rect x="-30" y="-10" width="60" height="18" rx="9" fill="#2E4A28" stroke="#4E8244" strokeWidth="1.2" />
+                  <text x="0" y="3" textAnchor="middle" fill="#A8E6A1" fontSize="9" fontWeight="bold">🎁 FREE</text>
+                </g>
+
+                {/* Sparkles Decoration */}
+                <path d="M 120 30 Q 120 35 125 35 Q 120 35 120 40 Q 120 35 115 35 Q 120 35 120 30 Z" fill="#E58A2B" />
+                <path d="M 210 25 Q 210 29 214 29 Q 210 29 210 33 Q 210 29 206 29 Q 210 29 210 25 Z" fill="#E58A2B" />
+              </svg>
             </div>
 
-            <h1 className="text-2xl sm:text-3xl font-black tracking-tight foil-text uppercase font-serif">
-              สมุดทะเบียนสมาชิกใหม่
-            </h1>
-            <p className="text-xs text-slate-300">
-              ลงทะเบียนเปิดบัญชีผู้ใช้ใหม่สำหรับนักศึกษาและอาจารย์ภายในสถาบัน
-            </p>
+            {/* ── 3-STEP VISUAL INFOGRAPHIC FLOW ── */}
+            <div className="grid grid-cols-3 gap-2 text-center">
+              {/* Step 1 */}
+              <div className="bg-[#1C100A] p-2.5 rounded-xl border border-[#3E2415]">
+                <div className="w-6 h-6 rounded-lg bg-[#E58A2B]/20 text-[#E58A2B] text-xs font-black flex items-center justify-center mx-auto mb-1">
+                  1
+                </div>
+                <p className="text-[11px] font-bold text-white">ลงประกาศ</p>
+                <p className="text-[9px] text-stone-400">วางบนชั้นไม้</p>
+              </div>
+
+              {/* Step 2 */}
+              <div className="bg-[#1C100A] p-2.5 rounded-xl border border-[#3E2415]">
+                <div className="w-6 h-6 rounded-lg bg-[#E58A2B]/20 text-[#E58A2B] text-xs font-black flex items-center justify-center mx-auto mb-1">
+                  2
+                </div>
+                <p className="text-[11px] font-bold text-white">ทักแชท</p>
+                <p className="text-[9px] text-stone-400">คุยตกลงดีล</p>
+              </div>
+
+              {/* Step 3 */}
+              <div className="bg-[#1C100A] p-2.5 rounded-xl border border-[#3E2415]">
+                <div className="w-6 h-6 rounded-lg bg-[#E58A2B]/20 text-[#E58A2B] text-xs font-black flex items-center justify-center mx-auto mb-1">
+                  3
+                </div>
+                <p className="text-[11px] font-bold text-white">นัดรับใน RSU</p>
+                <p className="text-[9px] text-stone-400">ปลอดภัย 100%</p>
+              </div>
+            </div>
           </div>
 
-          {/* Role selector on book cover */}
-          <div className="flex bg-[#0b120e] p-1.5 rounded-2xl border border-emerald-900/60 text-xs font-semibold">
-            <button
-              type="button"
-              onClick={() => setRole('student')}
-              className={`flex-1 py-2 rounded-xl transition-all flex items-center justify-center gap-2 ${
-                role === 'student'
-                  ? 'bg-emerald-500 text-slate-950 font-black shadow-glow-sm'
-                  : 'text-slate-400 hover:text-white'
-              }`}
-            >
-              <GraduationCap className="w-4 h-4" />
-              <span>ลงทะเบียนกลุ่มนักศึกษา</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setRole('faculty')}
-              className={`flex-1 py-2 rounded-xl transition-all flex items-center justify-center gap-2 ${
-                role === 'faculty'
-                  ? 'bg-amber-500 text-slate-950 font-black shadow-sm'
-                  : 'text-slate-400 hover:text-white'
-              }`}
-            >
-              <BookOpen className="w-4 h-4" />
-              <span>ลงทะเบียนกลุ่มอาจารย์ / บุคลากร</span>
-            </button>
+          {/* Bottom Security Footer */}
+          <div className="pt-3 border-t border-white/10 text-[10px] text-amber-200/80 flex items-center justify-center gap-1.5 relative z-10">
+            <MapPin className="w-3 h-3 text-[#E58A2B]" />
+            <span>จุดนัดรับ 6 แห่งมาตรฐานทั่ว ม.รังสิต</span>
           </div>
+        </div>
 
-          {/* Central Bookplate Form */}
-          <div className="bg-[#0e1612] p-5 sm:p-6 rounded-2xl border-2 border-emerald-900/60 shadow-xl space-y-4">
+        {/* ── Right Side: Register Form ── */}
+        <div className="w-full md:w-7/12 p-8 sm:p-10 bg-white">
+          <div className="max-w-md mx-auto">
+            <div className="mb-5">
+              <h2 className="text-2xl font-black text-[#24140E]">สมัครสมาชิกนักศึกษา</h2>
+              <p className="text-xs sm:text-sm text-stone-500 mt-1">
+                กรอกข้อมูลนักศึกษาเพื่อเปิดบัญชีใช้งาน BookLoop
+              </p>
+            </div>
+
             {error && (
-              <div className="p-3 rounded-xl bg-rose-950/60 border border-rose-800 text-xs text-rose-300">
-                ⚠️ {error}
+              <div className="mb-4 p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs flex items-start gap-2 animate-shake">
+                <AlertCircle className="w-4 h-4 text-red-500 shrink-0 mt-0.5" />
+                <span>{error}</span>
               </div>
             )}
 
-            {step === 'info' ? (
-              <form onSubmit={handleNextToOtp} className="space-y-3.5 text-xs">
-                <div>
-                  <label className="block font-bold text-slate-300 mb-1">ชื่อ-นามสกุล *</label>
-                  <div className="relative">
-                    <UserIcon className="w-4 h-4 text-emerald-400 absolute left-3 top-3 pointer-events-none" />
-                    <input
-                      type="text"
-                      value={name}
-                      onChange={(e) => setName(e.target.value)}
-                      required
-                      placeholder="เช่น นางสาวนิธิชา ภู่เล็ก"
-                      className="w-full bg-[#080d0a] text-white pl-9 pr-3 py-2.5 rounded-xl border border-emerald-900/80 focus:outline-none focus:border-emerald-400"
-                    />
-                  </div>
+            <form onSubmit={handleSubmit} className="space-y-3.5">
+              {/* Full Name */}
+              <div>
+                <label className="block text-xs font-bold text-[#24140E] mb-1">
+                  ชื่อ-นามสกุล <span className="text-red-500">*</span>
+                </label>
+                <div className="relative">
+                  <UserIcon className="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                  <input
+                    type="text"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    placeholder="เช่น นิธิชา ภู่เล็ก"
+                    className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-stone-300 bg-stone-50 text-sm text-black placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-[#E58A2B]/40 focus:border-[#E58A2B]"
+                    required
+                  />
                 </div>
+              </div>
 
-                <div className="grid grid-cols-2 gap-2.5">
-                  <div>
-                    <label className="block font-bold text-slate-300 mb-1">
-                      {role === 'student' ? 'รหัสนักศึกษา (7 หลัก) *' : 'รหัสบุคลากร / อาจารย์ *'}
-                    </label>
+              {/* Student ID & Faculty Grid */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {/* Student ID */}
+                <div>
+                  <label className="block text-xs font-bold text-[#24140E] mb-1">
+                    รหัสนักศึกษา <span className="text-red-500">*</span>
+                  </label>
+                  <div className="relative">
+                    <GraduationCap className="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
                     <input
                       type="text"
                       value={studentId}
                       onChange={(e) => setStudentId(e.target.value)}
+                      placeholder="เช่น 6803834"
+                      className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-stone-300 bg-stone-50 text-sm text-black placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-[#E58A2B]/40 focus:border-[#E58A2B]"
                       required
-                      placeholder={role === 'student' ? 'เช่น 6803834' : 'FACULTY-01'}
-                      className="w-full bg-[#080d0a] font-mono text-white px-3 py-2.5 rounded-xl border border-emerald-900/80 focus:outline-none focus:border-emerald-400"
-                    />
-                  </div>
-                  <div>
-                    <label className="block font-bold text-slate-300 mb-1">สาขาวิชา</label>
-                    <input
-                      type="text"
-                      value={department}
-                      onChange={(e) => setDepartment(e.target.value)}
-                      placeholder="นวัตกรรมดิจิทัล & AI"
-                      className="w-full bg-[#080d0a] text-white px-3 py-2.5 rounded-xl border border-emerald-900/80 focus:outline-none focus:border-emerald-400"
                     />
                   </div>
                 </div>
 
+                {/* Faculty */}
                 <div>
-                  <label className="block font-bold text-slate-300 mb-1">คณะ / วิทยาลัย *</label>
-                  <select
-                    value={faculty}
-                    onChange={(e) => setFaculty(e.target.value)}
-                    className="w-full bg-[#080d0a] text-white px-3 py-2.5 rounded-xl border border-emerald-900/80 focus:outline-none focus:border-emerald-400 text-xs"
-                  >
-                    {FACULTIES.filter((f) => !f.includes('ทั้งหมด')).map((f) => (
-                      <option key={f} value={f}>
-                        {f}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block font-bold text-slate-300 mb-1">
-                    อีเมลสถาบันการศึกษา (@rsu.ac.th, @*.ac.th) *
+                  <label className="block text-xs font-bold text-[#24140E] mb-1">
+                    คณะ / วิทยาลัย <span className="text-red-500">*</span>
                   </label>
                   <div className="relative">
-                    <Mail className="w-4 h-4 text-emerald-400 absolute left-3 top-3 pointer-events-none" />
-                    <input
-                      type="email"
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      required
-                      placeholder="student@rsu.ac.th"
-                      className="w-full bg-[#080d0a] font-mono text-white pl-9 pr-3 py-2.5 rounded-xl border border-emerald-900/80 focus:outline-none focus:border-emerald-400"
-                    />
+                    <Building className="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                    <select
+                      value={faculty}
+                      onChange={(e) => setFaculty(e.target.value)}
+                      className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-stone-300 bg-stone-50 text-xs sm:text-sm text-black focus:outline-none focus:ring-2 focus:ring-[#E58A2B]/40 focus:border-[#E58A2B] appearance-none"
+                    >
+                      {RSU_FACULTIES.map((fac) => (
+                        <option key={fac} value={fac}>
+                          {fac}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              {/* University Email */}
+              <div>
+                <label className="block text-xs font-bold text-[#24140E] mb-1">
+                  อีเมลมหาวิทยาลัยรังสิต (@rsu.ac.th เท่านั้น) <span className="text-red-500">*</span>
+                </label>
+                <div className="relative">
+                  <Mail className="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                  <input
+                    type="email"
+                    value={email}
+                    onChange={(e) => {
+                      setEmail(e.target.value);
+                      setError('');
+                    }}
+                    placeholder="student.id@rsu.ac.th"
+                    className={`w-full pl-10 pr-10 py-2.5 rounded-xl border text-sm text-black placeholder:text-stone-400 transition-all focus:outline-none ${
+                      isInvalidDomain
+                        ? 'border-red-400 bg-red-50/40 focus:ring-2 focus:ring-red-400'
+                        : isRsuDomain
+                        ? 'border-emerald-500 bg-emerald-50/30 focus:ring-2 focus:ring-emerald-400'
+                        : 'border-stone-300 bg-stone-50 focus:ring-2 focus:ring-[#E58A2B]/40 focus:border-[#E58A2B]'
+                    }`}
+                    required
+                  />
+                  <div className="absolute right-3.5 top-1/2 -translate-y-1/2">
+                    {isRsuDomain ? (
+                      <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                    ) : isInvalidDomain ? (
+                      <AlertCircle className="w-4 h-4 text-red-500" />
+                    ) : null}
                   </div>
                 </div>
 
-                <div className="pt-2">
-                  <button
-                    type="submit"
-                    disabled={loading}
-                    className="w-full bg-gradient-to-r from-emerald-500 to-teal-400 hover:from-emerald-400 hover:to-teal-300 text-slate-950 font-black py-3 rounded-xl shadow-glow-sm hover:shadow-glow-green transition-all flex items-center justify-center gap-2 text-xs sm:text-sm"
-                  >
-                    <KeyRound className="w-4 h-4" />
-                    <span>{loading ? 'กำลังตรวจสอบ...' : 'ถัดไป: ขอรหัส OTP ยืนยันตัวตน'}</span>
-                  </button>
-                </div>
-              </form>
-            ) : (
-              <form onSubmit={handleCompleteRegister} className="space-y-4">
-                <div className="p-3.5 bg-emerald-950/40 rounded-xl border border-emerald-800/80 text-center space-y-1">
-                  <span className="text-[11px] text-emerald-300 font-medium">
-                    รหัส OTP ยืนยันการลงทะเบียนส่งไปยัง <strong>{email}</strong>
-                  </span>
-                  <div className="text-2xl font-mono font-black text-emerald-400 tracking-[0.25em] my-1">
-                    {simulatedOtp}
+                {isInvalidDomain && (
+                  <p className="text-xs text-red-600 mt-1 flex items-center gap-1 font-medium">
+                    <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                    กรุณาใช้อีเมลของมหาวิทยาลัยรังสิต (@rsu.ac.th) เท่านั้น
+                  </p>
+                )}
+                {isRsuDomain && (
+                  <p className="text-xs text-emerald-600 mt-1 flex items-center gap-1 font-medium">
+                    <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+                    อีเมลมหาวิทยาลัยรังสิตถูกต้อง
+                  </p>
+                )}
+              </div>
+
+              {/* Password & Confirm Password */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-bold text-[#24140E] mb-1">
+                    รหัสผ่าน <span className="text-red-500">*</span>
+                  </label>
+                  <div className="relative">
+                    <Lock className="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                    <input
+                      type={showPassword ? 'text' : 'password'}
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      placeholder="อย่างน้อย 6 ตัวอักษร"
+                      className="w-full pl-10 pr-10 py-2.5 rounded-xl border border-stone-300 bg-stone-50 text-sm text-black placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-[#E58A2B]/40 focus:border-[#E58A2B]"
+                      required
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword(!showPassword)}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-600"
+                    >
+                      {showPassword ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+                    </button>
                   </div>
-                  <span className="text-[10px] text-emerald-500 block">
-                    (ระบบจำลองรหัส OTP อัตโนมัติพร้อมทดสอบ)
-                  </span>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-slate-300 mb-1">
-                    กรอกรหัส OTP 6 หลัก
+                  <label className="block text-xs font-bold text-[#24140E] mb-1">
+                    ยืนยันรหัสผ่าน <span className="text-red-500">*</span>
                   </label>
-                  <input
-                    type="text"
-                    value={inputOtp}
-                    onChange={(e) => setInputOtp(e.target.value)}
-                    required
-                    maxLength={6}
-                    className="w-full text-center text-xl font-mono font-bold tracking-widest bg-[#080d0a] text-emerald-300 py-2.5 rounded-xl border border-emerald-900/80 focus:outline-none focus:border-emerald-400"
-                  />
+                  <div className="relative">
+                    <Lock className="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                    <input
+                      type={showPassword ? 'text' : 'password'}
+                      value={confirmPassword}
+                      onChange={(e) => setConfirmPassword(e.target.value)}
+                      placeholder="พิมพ์รหัสผ่านอีกครั้ง"
+                      className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-stone-300 bg-stone-50 text-sm text-black placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-[#E58A2B]/40 focus:border-[#E58A2B]"
+                      required
+                    />
+                  </div>
                 </div>
+              </div>
 
-                <button
-                  type="submit"
-                  disabled={loading}
-                  className="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black py-3 rounded-xl shadow-glow-sm hover:shadow-glow-green transition-all flex items-center justify-center gap-2 text-xs sm:text-sm"
-                >
-                  <CheckCircle className="w-4 h-4" />
-                  <span>บันทึกชื่อลงทะเบียนและเปิดใช้งานระบบ</span>
-                </button>
+              {/* Terms Checkbox */}
+              <div className="pt-1">
+                <label className="flex items-start gap-2 cursor-pointer text-xs text-stone-600">
+                  <input
+                    type="checkbox"
+                    checked={agreeTerms}
+                    onChange={(e) => setAgreeTerms(e.target.checked)}
+                    className="mt-0.5 rounded text-[#E58A2B] focus:ring-[#E58A2B]"
+                  />
+                  <span>
+                    ฉันยอมรับกฎการแลกเปลี่ยน-ซื้อขายหนังสือ และข้อตกลงของชุมชนนักศึกษา ม.รังสิต
+                  </span>
+                </label>
+              </div>
 
-                <button
-                  type="button"
-                  onClick={() => setStep('info')}
-                  className="w-full text-center text-xs text-slate-400 hover:text-emerald-300"
-                >
-                  ← แก้ไขข้อมูล
-                </button>
-              </form>
-            )}
-          </div>
+              {/* Submit Button */}
+              <button
+                type="submit"
+                disabled={loading}
+                className="w-full mt-3 py-3 px-4 rounded-xl bg-gradient-to-r from-[#E58A2B] to-[#C97217] hover:from-[#d67b1f] hover:to-[#b66512] text-white text-sm font-bold shadow-lg shadow-[#E58A2B]/30 hover:shadow-xl hover:shadow-[#E58A2B]/40 transition-all flex items-center justify-center gap-2 disabled:opacity-50"
+              >
+                {loading ? (
+                  <span>กำลังสร้างบัญชี...</span>
+                ) : (
+                  <>
+                    <span>สมัครสมาชิกทันที (ไม่ต้องมี OTP)</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </>
+                )}
+              </button>
+            </form>
 
-          {/* Bottom Cover Links */}
-          <div className="pt-2 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs border-t border-emerald-950/80">
-            <Link
-              href="/login"
-              className="text-emerald-400 hover:text-emerald-300 font-bold flex items-center gap-1 group"
-            >
-              <span>มีบัญชีอยู่แล้ว? พลิกกลับไปหน้าเข้าสู่ระบบ (Vol. I)</span>
-              <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
-            </Link>
-
-            <span className="text-[10px] font-mono text-slate-500">
-              REGISTRATION DESK • RSU
-            </span>
+            <div className="mt-5 text-center text-xs text-stone-500">
+              มีบัญชีนักศึกษาอยู่แล้ว?{' '}
+              <Link
+                href="/login"
+                className="font-bold text-[#E58A2B] hover:text-[#C97217] underline ml-1"
+              >
+                เข้าสู่ระบบที่นี่
+              </Link>
+            </div>
           </div>
         </div>
       </div>

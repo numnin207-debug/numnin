@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getBooks, createBook } from '@/lib/storage';
 
+export const dynamic = 'force-dynamic';
+
 export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url);
@@ -9,9 +11,23 @@ export async function GET(request: NextRequest) {
     const faculty = searchParams.get('faculty') || undefined;
     const type = searchParams.get('type') || undefined;
     const courseCode = searchParams.get('courseCode') || undefined;
+    const condition = searchParams.get('condition') || undefined;
+    const minPrice = searchParams.get('minPrice') ? Number(searchParams.get('minPrice')) : undefined;
+    const maxPrice = searchParams.get('maxPrice') ? Number(searchParams.get('maxPrice')) : undefined;
     const status = searchParams.get('status') || undefined;
 
-    const books = getBooks({ q, category, faculty, type, courseCode, status });
+    const books = await getBooks({
+      q,
+      category,
+      faculty,
+      type,
+      courseCode,
+      condition,
+      minPrice,
+      maxPrice,
+      status,
+    });
+
     return NextResponse.json({ success: true, count: books.length, books });
   } catch (error: any) {
     return NextResponse.json({ success: false, error: error.message }, { status: 500 });
@@ -21,54 +37,24 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
-    const {
-      title,
-      author,
-      courseCode,
-      courseName,
-      faculty,
-      department,
-      category,
-      type,
-      price,
-      originalPrice,
-      condition,
-      description,
-      imageUrl,
-      exchangeFor,
-      campus,
-      meetingPoints,
-      sellerId,
-    } = body;
+    const { title, author, category, type, price, imageUrl, cover_url, status, sellerId, user_id } = body;
 
-    if (!title || !author || !courseCode || !type) {
+    if (!title || !author) {
       return NextResponse.json(
-        { success: false, error: 'กรุณากรอกข้อมูลสำคัญให้ครบถ้วน (ชื่อหนังสือ, ผู้แต่ง, รหัสวิชา, ประเภท)' },
+        { success: false, error: 'กรุณากรอกชื่อหนังสือและชื่อผู้แต่ง' },
         { status: 400 }
       );
     }
 
-    const newBook = createBook({
+    const newBook = await createBook({
       title,
       author,
-      courseCode: courseCode.toUpperCase().trim(),
-      courseName: courseName || '',
-      faculty: faculty || 'วิทยาลัยนวัตกรรมดิจิทัลเทคโนโลยี',
-      department: department || '',
-      category: category || 'Textbooks (ตำราเรียน)',
+      category,
       type: type || 'sale',
-      price: type === 'free' ? 0 : Number(price || 0),
-      originalPrice: Number(originalPrice || price || 0),
-      condition: condition || 'good',
-      description: description || '',
-      imageUrl:
-        imageUrl ||
-        'https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?auto=format&fit=crop&w=600&q=80',
-      exchangeFor: type === 'swap' ? exchangeFor || 'แลกหนังสือเรียน' : undefined,
-      campus: campus || 'มหาวิทยาลัยรังสิต',
-      meetingPoints: meetingPoints && meetingPoints.length > 0 ? meetingPoints : ['หน้าหอสมุดกลาง (ตึก 1)'],
-      sellerId: sellerId || 'user-me',
-      status: 'available',
+      price: type === 'free' || type === 'swap' ? 0 : Number(price || 0),
+      imageUrl: cover_url || imageUrl,
+      status: status || 'available',
+      sellerId: user_id || sellerId,
     });
 
     return NextResponse.json({ success: true, book: newBook }, { status: 201 });
@@ -76,4 +62,3 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ success: false, error: error.message }, { status: 500 });
   }
 }
-

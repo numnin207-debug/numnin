@@ -1,12 +1,14 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import Navbar from '@/components/Navbar';
 import { useAuth } from '@/lib/authContext';
 import { FACULTIES, CATEGORIES, MEETING_SPOTS } from '@/lib/mockData';
 import { ListingType, BookCondition } from '@/lib/types';
+import { createBook, uploadBookCover, validateCoverFile } from '@/lib/storage';
+import { supabase } from '@/lib/supabase';
 import {
   ArrowLeft,
   Plus,
@@ -22,16 +24,22 @@ import {
 
 const PRESET_COVERS = [
   { label: 'ตำราวิชาการ / IT', url: 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=600&q=80' },
-  { label: 'วรรณกรรม / นิยาย', url: 'https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?auto=format&fit=crop&w=600&q=80' },
+  { label: 'มนุษยศาสตร์และสังคมศาสตร์', url: 'https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?auto=format&fit=crop&w=600&q=80' },
   { label: 'บริหาร / ธุรกิจ', url: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=600&q=80' },
-  { label: 'พัฒนาตนเอง', url: 'https://images.unsplash.com/photo-1589829085413-56de8ae18c73?auto=format&fit=crop&w=600&q=80' },
+  { label: 'วิชาศึกษาทั่วไป (RSU Gen-Ed)', url: 'https://images.unsplash.com/photo-1589829085413-56de8ae18c73?auto=format&fit=crop&w=600&q=80' },
   { label: 'วิทย์ / วิศวะ', url: 'https://images.unsplash.com/photo-1532012164546-f432f2e3777f?auto=format&fit=crop&w=600&q=80' },
   { label: 'ทั่วไป', url: 'https://images.unsplash.com/photo-1512820790803-83ca734da794?auto=format&fit=crop&w=600&q=80' }
 ];
 
 export default function CreateListingPage() {
   const router = useRouter();
-  const { currentUser } = useAuth();
+  const { currentUser, loading: authLoading } = useAuth();
+
+  useEffect(() => {
+    if (!authLoading && !currentUser) {
+      router.replace('/login?reason=post_required');
+    }
+  }, [authLoading, currentUser, router]);
 
   const [type, setType] = useState<ListingType>('sale');
   const [title, setTitle] = useState('');
@@ -46,6 +54,7 @@ export default function CreateListingPage() {
   const [condition, setCondition] = useState<BookCondition>('good');
   const [description, setDescription] = useState('');
   const [imageUrl, setImageUrl] = useState(PRESET_COVERS[0].url);
+  const [selectedCoverFile, setSelectedCoverFile] = useState<File | null>(null);
   const [selectedSpots, setSelectedSpots] = useState<string[]>([MEETING_SPOTS[0], MEETING_SPOTS[1]]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -60,19 +69,35 @@ export default function CreateListingPage() {
 
   const handleImageFile = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (file) {
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        setImageUrl(reader.result as string);
-      };
-      reader.readAsDataURL(file);
+    if (!file) return;
+
+    const validationError = validateCoverFile(file);
+    if (validationError) {
+      setError(validationError);
+      alert(`⚠️ ${validationError}`);
+      e.target.value = '';
+      return;
     }
+
+    setError('');
+    setSelectedCoverFile(file);
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      setImageUrl(reader.result as string);
+    };
+    reader.readAsDataURL(file);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!title || !author || !courseCode) {
-      setError('กรุณากรอกชื่อหนังสือ, ผู้แต่ง, และรหัสวิชา');
+    if (!currentUser) {
+      setError('กรุณาเข้าสู่ระบบก่อนลงประกาศหนังสือ');
+      router.push('/login');
+      return;
+    }
+
+    if (!title || !author) {
+      setError('กรุณากรอกชื่อหนังสือและชื่อผู้แต่ง');
       return;
     }
 
@@ -80,41 +105,49 @@ export default function CreateListingPage() {
     setError('');
 
     try {
-      const res = await fetch('/api/books', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          title,
-          author,
-          courseCode: courseCode.toUpperCase().trim(),
-          courseName,
-          faculty,
-          category,
-          type,
-          price: type === 'sale' ? Number(price) : 0,
-          originalPrice: Number(originalPrice || price),
-          exchangeFor: type === 'swap' ? exchangeFor : undefined,
-          condition,
-          description,
-          imageUrl,
-          campus: currentUser?.campus || 'มหาวิทยาลัยรังสิต',
-          meetingPoints: selectedSpots.length > 0 ? selectedSpots : [MEETING_SPOTS[0]],
-          sellerId: currentUser?.id || 'user-me',
-        }),
-      });
+      const { data: { user: authUser } } = await supabase.auth.getUser();
+      const ownerId = authUser?.id || currentUser.id;
+      let finalCoverUrl = imageUrl;
 
-      const data = await res.json();
-      if (!data.success) {
-        throw new Error(data.error || 'ไม่สามารถลงประกาศได้');
+      // Upload cover image file to Supabase Storage bucket `book-covers`
+      if (selectedCoverFile) {
+        finalCoverUrl = await uploadBookCover(selectedCoverFile, ownerId);
       }
 
-      router.push(`/books/${data.book.id}`);
+      const created = await createBook({
+        title: title.trim(),
+        author: author.trim(),
+        courseCode: courseCode.trim() || 'RSU101',
+        faculty,
+        category,
+        type,
+        price: type === 'sale' ? Number(price || 0) : 0,
+        description: description.trim() || 'สภาพดี พร้อมส่งต่อภายในมหาวิทยาลัยรังสิต',
+        cover_url: finalCoverUrl,
+        status: 'available',
+        user_id: ownerId,
+      });
+
+      router.push(`/books/${created.id}`);
     } catch (err: any) {
-      setError(err.message);
+      setError(err.message || 'ไม่สามารถลงประกาศได้');
     } finally {
       setLoading(false);
     }
   };
+
+  if (authLoading || !currentUser) {
+    return (
+      <div className="min-h-screen bg-[#080d0b] text-slate-100 flex flex-col">
+        <Navbar />
+        <div className="flex-1 flex items-center justify-center p-6 text-center">
+          <p className="text-sm text-emerald-400 font-semibold">
+            กำลังตรวจสอบสิทธิ์การเข้าสู่ระบบด้วยอีเมล @rsu.ac.th...
+          </p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-[#080d0b] text-slate-100 flex flex-col">
@@ -397,12 +430,12 @@ export default function CreateListingPage() {
                   <img src={imageUrl} alt="Cover preview" className="w-full h-full object-cover" />
                 </div>
                 <div className="flex-1 space-y-2">
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-2 flex-wrap">
                     <label className="cursor-pointer bg-[#151f1a] hover:bg-[#1a2821] text-emerald-400 px-3 py-1.5 rounded-xl text-xs font-semibold border border-emerald-900/60 flex items-center gap-1.5">
-                      <Upload className="w-3.5 h-3.5" /> อัปโหลดไฟล์รูป
+                      <Upload className="w-3.5 h-3.5" /> ถ่ายรูป / เลือกไฟล์รูป
                       <input type="file" accept="image/*" onChange={handleImageFile} className="hidden" />
                     </label>
-                    <span className="text-[11px] text-slate-500">หรือเลือกปกแม่แบบ:</span>
+                    <span className="text-[11px] text-slate-400">ไม่เกิน 5 MB (ย่อขนาดอัตโนมัติ) หรือเลือกปกแม่แบบ:</span>
                   </div>
                   <div className="flex flex-wrap gap-1.5">
                     {PRESET_COVERS.map((preset, idx) => (

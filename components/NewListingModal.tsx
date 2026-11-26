@@ -14,9 +14,9 @@ interface NewListingModalProps {
 
 const PRESET_COVERS = [
   { label: 'ตำราวิชาการ / IT', url: 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=600&q=80' },
-  { label: 'วรรณกรรม / นิยาย', url: 'https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?auto=format&fit=crop&w=600&q=80' },
+  { label: 'มนุษยศาสตร์และสังคมศาสตร์', url: 'https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?auto=format&fit=crop&w=600&q=80' },
   { label: 'บริหาร / ธุรกิจ', url: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=600&q=80' },
-  { label: 'พัฒนาตนเอง', url: 'https://images.unsplash.com/photo-1589829085413-56de8ae18c73?auto=format&fit=crop&w=600&q=80' },
+  { label: 'วิชาศึกษาทั่วไป (RSU Gen-Ed)', url: 'https://images.unsplash.com/photo-1589829085413-56de8ae18c73?auto=format&fit=crop&w=600&q=80' },
   { label: 'วิทย์ / วิศวะ', url: 'https://images.unsplash.com/photo-1532012164546-f432f2e3777f?auto=format&fit=crop&w=600&q=80' },
   { label: 'ทั่วไป', url: 'https://images.unsplash.com/photo-1512820790803-83ca734da794?auto=format&fit=crop&w=600&q=80' }
 ];

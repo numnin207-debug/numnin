@@ -1,12 +1,14 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getBookById, updateBookStatus, deleteBook } from '@/lib/storage';
+import { getBookById, updateBook, deleteBook } from '@/lib/storage';
+
+export const dynamic = 'force-dynamic';
 
 export async function GET(
   request: NextRequest,
   { params }: { params: { id: string } }
 ) {
   try {
-    const book = getBookById(params.id);
+    const book = await getBookById(params.id);
     if (!book) {
       return NextResponse.json({ success: false, error: 'ไม่พบหนังสือที่ระบุ' }, { status: 404 });
     }
@@ -22,12 +24,7 @@ export async function PATCH(
 ) {
   try {
     const body = await request.json();
-    const { status } = body;
-    if (!status || !['available', 'reserved', 'completed'].includes(status)) {
-      return NextResponse.json({ success: false, error: 'สถานะไม่ถูกต้อง' }, { status: 400 });
-    }
-
-    const updated = updateBookStatus(params.id, status);
+    const updated = await updateBook(params.id, body);
     if (!updated) {
       return NextResponse.json({ success: false, error: 'ไม่พบหนังสือ' }, { status: 404 });
     }
@@ -38,12 +35,19 @@ export async function PATCH(
   }
 }
 
+export async function PUT(
+  request: NextRequest,
+  { params }: { params: { id: string } }
+) {
+  return PATCH(request, { params });
+}
+
 export async function DELETE(
   request: NextRequest,
   { params }: { params: { id: string } }
 ) {
   try {
-    const success = deleteBook(params.id);
+    const success = await deleteBook(params.id);
     if (!success) {
       return NextResponse.json({ success: false, error: 'ไม่สามารถลบหนังสือได้' }, { status: 404 });
     }
@@ -52,4 +56,3 @@ export async function DELETE(
     return NextResponse.json({ success: false, error: error.message }, { status: 500 });
   }
 }
-

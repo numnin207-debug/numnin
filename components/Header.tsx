@@ -5,12 +5,10 @@ import Link from 'next/link';
 import {
   MapPin,
   Search,
-  SlidersHorizontal,
+  Barcode,
   Bell,
   ChevronDown,
-  ShieldCheck,
-  User as UserIcon,
-  LogIn
+  LogIn,
 } from 'lucide-react';
 import { User } from '@/lib/types';
 import { CAMPUS_LOCATIONS } from '@/lib/mockData';
@@ -32,32 +30,32 @@ export default function Header({
   selectedCampus,
   onCampusChange,
   currentUser,
-  onOpenAuth,
-  onOpenProfile,
-  onOpenFilterDrawer,
 }: HeaderProps) {
   const [showCampusDropdown, setShowCampusDropdown] = useState(false);
   const [showNotifications, setShowNotifications] = useState(false);
 
   return (
-    <header className="sticky top-0 z-30 bg-[#080d0b]/90 backdrop-blur-md px-4 sm:px-6 py-3.5 flex items-center justify-between gap-4 border-b border-emerald-950/80">
-      {/* Left: Campus / University Location pill */}
+    <header className="sticky top-0 z-30 bg-white/90 backdrop-blur-md px-6 py-3.5 flex items-center justify-between gap-4 border-b border-slate-100 shadow-xs">
+      {/* Location tag pill "Campus: Chulalongkorn University" with pin icon */}
       <div className="relative">
         <button
           onClick={() => setShowCampusDropdown(!showCampusDropdown)}
-          className="flex items-center gap-2 px-3 py-2 rounded-full bg-[#101713] hover:bg-[#16211b] border border-emerald-900/60 text-slate-200 text-xs font-semibold transition-all shadow-sm"
+          className="flex items-center gap-2 px-3.5 py-2 rounded-full bg-[#CDEBDD] hover:bg-[#bce4d2] text-[#0B1220] text-xs font-semibold transition-all shadow-xs"
         >
-          <div className="w-4 h-4 rounded-full border border-emerald-500/80 flex items-center justify-center text-[10px]">
-            <MapPin className="w-2.5 h-2.5 text-emerald-400" />
+          <div className="w-4 h-4 rounded-full bg-[#2FB57F] text-white flex items-center justify-center">
+            <MapPin className="w-2.5 h-2.5" />
           </div>
-          <span className="truncate max-w-[130px] sm:max-w-[180px]">{selectedCampus}</span>
-          <ChevronDown className="w-3.5 h-3.5 text-slate-400" />
+          <span className="font-bold">Campus:</span>
+          <span className="truncate max-w-[140px] sm:max-w-[200px] text-slate-800">
+            {selectedCampus}
+          </span>
+          <ChevronDown className="w-3.5 h-3.5 text-slate-600" />
         </button>
 
         {showCampusDropdown && (
-          <div className="absolute left-0 mt-2 w-72 bg-[#101713] rounded-2xl shadow-2xl border border-emerald-900/80 py-2 z-50">
-            <div className="px-3 py-1.5 text-[10px] font-bold text-slate-400 uppercase tracking-wider">
-              เลือกวิทยาเขต / มหาวิทยาลัย
+          <div className="absolute left-0 mt-2 w-72 bg-white rounded-16 shadow-card border border-slate-100 py-2 z-50">
+            <div className="px-4 py-1.5 text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+              Select University Campus
             </div>
             {CAMPUS_LOCATIONS.map((campus) => (
               <button
@@ -66,84 +64,77 @@ export default function Header({
                   onCampusChange(campus);
                   setShowCampusDropdown(false);
                 }}
-                className={`w-full text-left px-3.5 py-2 text-xs flex items-center justify-between hover:bg-emerald-950/60 transition-colors ${
-                  selectedCampus === campus ? 'text-emerald-400 font-bold bg-emerald-950/40' : 'text-slate-300'
+                className={`w-full text-left px-4 py-2 text-xs flex items-center justify-between hover:bg-[#F4FBF7] transition-colors ${
+                  selectedCampus === campus ? 'text-[#2FB57F] font-bold bg-[#CDEBDD]/30' : 'text-slate-700'
                 }`}
               >
                 <span>{campus}</span>
-                {selectedCampus === campus && <span className="text-emerald-400">✓</span>}
+                {selectedCampus === campus && <span className="text-[#2FB57F]">✓</span>}
               </button>
             ))}
           </div>
         )}
       </div>
 
-      {/* Middle: Wide Search Bar */}
+      {/* Large Rounded Search Bar with ISBN / Barcode Icon */}
       <div className="flex-1 max-w-2xl relative">
         <div className="relative flex items-center">
-          <Search className="w-4 h-4 text-emerald-400 absolute left-4 pointer-events-none" />
+          <Search className="w-4 h-4 text-slate-400 absolute left-4 pointer-events-none" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
-            placeholder="ค้นหาชื่อหนังสือ, รหัสวิชา (DIT205, DIT204), ผู้แต่ง, คณะ..."
-            className="w-full bg-[#101713] hover:bg-[#141d18] focus:bg-[#070b09] text-white placeholder-slate-500 text-xs sm:text-sm pl-10 pr-10 py-2.5 rounded-full border border-emerald-950 focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500 transition-all shadow-inner"
+            placeholder="Search by course code or textbook name (e.g. MATH101)"
+            className="w-full bg-[#F4FBF7] hover:bg-slate-100/80 focus:bg-white text-[#0B1220] placeholder-slate-400 text-xs sm:text-sm pl-11 pr-11 py-2.5 rounded-full border border-slate-200 focus:border-[#2FB57F] focus:outline-none focus:ring-2 focus:ring-[#2FB57F]/20 transition-all shadow-inner"
           />
           <button
-            onClick={onOpenFilterDrawer}
-            className="absolute right-3 p-1 rounded-full text-slate-400 hover:text-emerald-400 hover:bg-[#18231e] transition-colors"
-            title="ตัวกรองเพิ่มเติม"
+            type="button"
+            className="absolute right-3.5 p-1 rounded-full text-slate-400 hover:text-[#2FB57F] hover:bg-[#CDEBDD]/40 transition-colors"
+            title="Scan Barcode / ISBN"
           >
-            <SlidersHorizontal className="w-4 h-4" />
+            <Barcode className="w-4 h-4" />
           </button>
         </div>
       </div>
 
-      {/* Right Controls */}
-      <div className="flex items-center gap-2">
-        {/* Role Badge if logged in */}
-        {currentUser && (
-          <span className="hidden sm:inline-block text-[11px] font-mono font-bold px-2.5 py-1 rounded-full bg-emerald-950 text-emerald-400 border border-emerald-800/80">
-            {currentUser.role === 'admin' ? '🛡️ Admin' : currentUser.role === 'faculty' ? '📚 Faculty' : '🎓 Student'}
-          </span>
-        )}
-
-        {/* Notifications */}
+      {/* Right Controls: Notification bell & Profile Avatar */}
+      <div className="flex items-center gap-3">
+        {/* Notification Bell */}
         <div className="relative">
           <button
             onClick={() => setShowNotifications(!showNotifications)}
-            className="w-9 h-9 rounded-full bg-[#101713] hover:bg-[#16211b] border border-emerald-950 flex items-center justify-center text-slate-200 transition-colors relative"
-            title="การแจ้งเตือน"
+            className="w-10 h-10 rounded-full bg-[#F4FBF7] hover:bg-[#CDEBDD]/50 border border-slate-200 flex items-center justify-center text-slate-700 transition-colors relative"
+            title="Notifications"
           >
-            <Bell className="w-4 h-4 text-emerald-400" />
-            <span className="w-2 h-2 rounded-full bg-emerald-400 absolute top-2 right-2 ring-2 ring-[#080d0b]"></span>
+            <Bell className="w-4 h-4 text-[#0B1220]" />
+            <span className="w-2.5 h-2.5 rounded-full bg-[#2FB57F] absolute top-2 right-2 ring-2 ring-white" />
           </button>
 
           {showNotifications && (
-            <div className="absolute right-0 mt-2 w-80 bg-[#101713] rounded-2xl shadow-2xl border border-emerald-900/80 p-3 z-50">
-              <div className="flex items-center justify-between pb-2 border-b border-emerald-950">
-                <span className="text-xs font-bold text-white">การแจ้งเตือน (Notifications)</span>
-                <span className="text-[10px] text-emerald-400 font-medium">อ่านทั้งหมด</span>
+            <div className="absolute right-0 mt-2 w-80 bg-white rounded-16 shadow-card border border-slate-100 p-4 z-50 text-[#0B1220]">
+              <div className="flex items-center justify-between pb-2.5 border-b border-slate-100">
+                <span className="text-xs font-bold text-[#0B1220]">Notifications</span>
+                <span className="text-[10px] text-[#2FB57F] font-semibold cursor-pointer">Mark all as read</span>
               </div>
-              <div className="divide-y divide-emerald-950 mt-2 space-y-2">
-                <div className="pt-2 text-xs text-slate-300 flex gap-2">
-                  <div className="w-7 h-7 rounded-xl bg-emerald-950 text-emerald-400 border border-emerald-800 flex items-center justify-center flex-shrink-0 text-xs">
-                    🤝
+              <div className="divide-y divide-slate-100 mt-2 space-y-2">
+                <div className="pt-2 text-xs flex gap-2.5">
+                  <div className="w-7 h-7 rounded-full bg-[#CDEBDD] text-[#2FB57F] flex items-center justify-center flex-shrink-0 text-xs font-bold">
+                    ⇄
                   </div>
                   <div>
-                    <p className="font-semibold text-white">Sam D. ตอบรับเวลานัดแล้ว</p>
-                    <p className="text-[11px] text-slate-400">นัดรับ Atomic Habits ที่หน้าหอสมุดกลาง 16:30 น.</p>
-                    <span className="text-[10px] text-slate-500">10 นาทีที่แล้ว</span>
+                    <p className="font-semibold text-[#0B1220]">Sam D. confirmed pickup time</p>
+                    <p className="text-[11px] text-slate-500">Meeting at Library Gate 2 today at 3:00 PM</p>
+                    <span className="text-[10px] text-slate-400">10m ago</span>
                   </div>
                 </div>
-                <div className="pt-2 text-xs text-slate-300 flex gap-2">
-                  <div className="w-7 h-7 rounded-xl bg-emerald-950 text-emerald-400 border border-emerald-800 flex items-center justify-center flex-shrink-0 text-xs">
+                <div className="pt-2 text-xs flex gap-2.5">
+                  <div className="w-7 h-7 rounded-full bg-[#CDEBDD] text-[#2FB57F] flex items-center justify-center flex-shrink-0 text-xs font-bold">
                     📚
                   </div>
                   <div>
-                    <p className="font-semibold text-white">มีหนังสือใหม่ในวิชา DIT205</p>
-                    <p className="text-[11px] text-slate-400">Database System Concepts ลงประกาศส่งต่อ</p>
-                    <span className="text-[10px] text-slate-500">1 ชั่วโมงที่แล้ว</span>
+                    <p className="font-semibold text-[#0B1220]">New listing in MATH101</p>
+                    <p className="text-[11px] text-slate-500">Calculus & Analytical Geometry posted for swap</p>
+                    <span className="text-[10px] text-slate-400">1h ago</span>
                   </div>
                 </div>
               </div>
@@ -151,21 +142,21 @@ export default function Header({
           )}
         </div>
 
-        {/* User Avatar */}
+        {/* Profile Avatar */}
         {currentUser ? (
           <Link
             href="/profile"
-            className="w-9 h-9 rounded-full ring-2 ring-emerald-500 hover:ring-emerald-400 transition-all overflow-hidden flex-shrink-0 shadow-glow-sm"
+            className="w-10 h-10 rounded-full ring-2 ring-[#2FB57F] hover:ring-[#269c6c] transition-all overflow-hidden flex-shrink-0 shadow-sm"
           >
             <img src={currentUser.avatar} alt={currentUser.name} className="w-full h-full object-cover" />
           </Link>
         ) : (
           <Link
             href="/login"
-            className="px-3.5 py-1.5 text-xs font-bold text-slate-950 bg-emerald-400 hover:bg-emerald-300 rounded-full transition-colors shadow-glow-sm flex items-center gap-1"
+            className="px-4 py-2 text-xs font-bold text-[#0B1220] bg-[#2FB57F] hover:bg-[#269c6c] rounded-full transition-colors shadow-glow-sm flex items-center gap-1.5"
           >
             <LogIn className="w-3.5 h-3.5" />
-            <span>เข้าสู่ระบบ</span>
+            <span>Sign In</span>
           </Link>
         )}
       </div>

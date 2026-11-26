@@ -1,377 +1,280 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
   BookOpen,
   Mail,
-  KeyRound,
-  ShieldCheck,
-  CheckCircle,
+  Lock,
+  Eye,
+  EyeOff,
+  AlertCircle,
+  CheckCircle2,
   ArrowRight,
+  ShieldCheck,
   Sparkles,
-  GraduationCap,
-  ShieldAlert,
-  Building,
-  User as UserIcon,
-  Bookmark,
-  Check
 } from 'lucide-react';
 import { useAuth } from '@/lib/authContext';
-import { INITIAL_USERS } from '@/lib/mockData';
-import { UserRole } from '@/lib/types';
 
 export default function LoginPage() {
   const router = useRouter();
-  const { login, switchUser } = useAuth();
+  const { login } = useAuth();
 
-  // Selected Role Group
-  const [selectedRole, setSelectedRole] = useState<UserRole>('student');
-  const [email, setEmail] = useState('nithicha.p68@rsu.ac.th');
-  const [otpSent, setOtpSent] = useState(false);
-  const [simulatedOtp, setSimulatedOtp] = useState('');
-  const [inputOtp, setInputOtp] = useState('');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
 
-  // Handle Role tab change
-  const handleRoleChange = (role: UserRole) => {
-    setSelectedRole(role);
-    setOtpSent(false);
-    setError('');
-    if (role === 'student') {
-      setEmail('nithicha.p68@rsu.ac.th');
-    } else if (role === 'faculty') {
-      setEmail('nitthanet.n@rsu.ac.th');
-    } else if (role === 'admin') {
-      setEmail('admin.bookloop@rsu.ac.th');
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const params = new URLSearchParams(window.location.search);
+    const reason = params.get('reason');
+    if (reason === 'post_required') {
+      setNotice('กรุณาเข้าสู่ระบบด้วยอีเมลมหาวิทยาลัยรังสิต (@rsu.ac.th) ก่อนโพสต์/ลงประกาศหนังสือ');
+    } else if (reason === 'chat_required') {
+      setNotice('กรุณาเข้าสู่ระบบด้วยอีเมลมหาวิทยาลัยรังสิต (@rsu.ac.th) ก่อนขอแลกเปลี่ยนหรือทักแชทนัดรับ');
+    } else if (reason === 'login_required') {
+      setNotice('กรุณาเข้าสู่ระบบด้วยอีเมลมหาวิทยาลัยรังสิต (@rsu.ac.th) ก่อนใช้งานฟีเจอร์นี้');
     }
-  };
+  }, []);
 
-  const handleRequestOtp = async (e: React.FormEvent) => {
+  // ตรวจสอบอีเมล @rsu.ac.th แบบ Real-time
+  const cleanEmail = email.trim().toLowerCase();
+  const hasTyped = cleanEmail.length > 0;
+  const isRsuDomain = /^[^\s@]+@rsu\.ac\.th$/i.test(cleanEmail);
+  const isInvalidDomain = hasTyped && cleanEmail.includes('@') && !isRsuDomain;
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
-    setLoading(true);
+
+    if (!email || !password) {
+      setError('กรุณากรอกอีเมลและรหัสผ่าน');
+      return;
+    }
+
+    if (!isRsuDomain) {
+      setError('กรุณาใช้อีเมลของมหาวิทยาลัยรังสิต (@rsu.ac.th) เท่านั้น');
+      return;
+    }
 
     try {
-      const res = await fetch('/api/auth', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'request-otp', email }),
-      });
-      const data = await res.json();
-      if (!data.success) {
-        setError(data.error || 'กรุณาใช้อีเมลสถาบันการศึกษา (@rsu.ac.th, @*.ac.th)');
+      setLoading(true);
+      const res = await login(cleanEmail, password);
+      if (res.success) {
+        if (res.user?.role === 'admin') {
+          router.push('/admin');
+        } else {
+          router.push('/');
+        }
       } else {
-        setSimulatedOtp(data.otp);
-        setInputOtp(data.otp); // autofill for convenient demo
-        setOtpSent(true);
+        setError(res.error || 'อีเมลหรือรหัสผ่านไม่ถูกต้อง');
       }
     } catch (err: any) {
-      setError(err.message || 'เกิดข้อผิดพลาดในการเชื่อมต่อ');
+      setError(err.message || 'เกิดข้อผิดพลาดในการเข้าสู่ระบบ');
     } finally {
       setLoading(false);
     }
   };
 
-  const handleVerifyAndLogin = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (inputOtp !== simulatedOtp) {
-      setError('รหัส OTP ไม่ถูกต้อง กรุณาตรวจสอบอีกครั้ง');
-      return;
-    }
-
-    setLoading(true);
-    // Find matching user for selected role or email
-    const matchedUser = INITIAL_USERS.find(
-      (u) => u.email.toLowerCase() === email.toLowerCase() || u.role === selectedRole
-    );
-
-    if (matchedUser) {
-      switchUser(matchedUser.id);
-      router.push('/');
-    } else {
-      const result = await login(email);
-      if (result.success) {
-        router.push('/');
-      } else {
-        setError(result.error || 'เข้าสู่ระบบไม่สำเร็จ');
-      }
-    }
-    setLoading(false);
-  };
-
-  const handleQuickRoleLogin = (userId: string) => {
-    switchUser(userId);
-    router.push('/');
-  };
-
   return (
-    <div className="min-h-screen bg-[#060907] text-slate-100 flex flex-col justify-center items-center p-4 sm:p-6 lg:p-10 relative overflow-hidden">
-      {/* Background ambient lighting */}
-      <div className="absolute top-1/4 left-1/3 w-[500px] h-[500px] bg-emerald-500/10 rounded-full blur-[120px] pointer-events-none" />
-      <div className="absolute bottom-1/4 right-1/3 w-[500px] h-[500px] bg-teal-500/10 rounded-full blur-[120px] pointer-events-none" />
+    <div className="min-h-screen flex items-center justify-center p-4 bg-light-oak">
+      {/* Background overlay with warm tone */}
+      <div className="w-full max-w-4xl bg-white rounded-3xl overflow-hidden shadow-2xl border border-[#D5B892] flex flex-col md:flex-row">
 
-      {/* Top Bar Return Link */}
-      <div className="w-full max-w-2xl flex items-center justify-between mb-4 z-10">
-        <Link
-          href="/"
-          className="flex items-center gap-2 text-xs font-semibold text-emerald-400 hover:text-emerald-300 transition-colors"
-        >
-          <ArrowRight className="w-3.5 h-3.5 rotate-180" />
-          <span>กลับสู่หน้าร้านหนังสือ BookLoop</span>
-        </Link>
-        <span className="text-[11px] font-mono text-slate-500">
-          Book Cover Edition • Role-Based Authentication
-        </span>
-      </div>
+        {/* Left Side: Dark Wood Panel with warm book branding */}
+        <div className="w-full md:w-5/12 bg-dark-wood p-8 sm:p-10 text-white flex flex-col justify-between relative overflow-hidden">
+          {/* Subtle glow */}
+          <div className="absolute top-0 right-0 w-64 h-64 bg-[#E58A2B]/10 rounded-full blur-3xl pointer-events-none" />
+          <div className="absolute bottom-0 left-0 w-48 h-48 bg-[#9C743D]/20 rounded-full blur-2xl pointer-events-none" />
 
-      {/* AUTHENTIC HARDCOVER BOOK COVER DESIGN (หน้าปกหนังสือจริง) */}
-      <div className="w-full max-w-2xl book-cover rounded-[32px] border-4 border-[#1b2b21] p-6 sm:p-10 relative z-10 flex flex-col justify-between overflow-hidden">
-        {/* Ribbon bookmark hanging from the top right */}
-        <div className="book-ribbon" />
+          <div>
+            {/* Logo */}
+            <Link href="/" className="inline-flex items-center gap-2 mb-8 group">
+              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#E58A2B] to-[#C97217] flex items-center justify-center shadow-lg group-hover:scale-105 transition-transform">
+                <BookOpen className="w-5 h-5 text-white" />
+              </div>
+              <span className="text-2xl font-black tracking-tight text-white">
+                Book<span className="text-[#E58A2B]">Loop</span>
+              </span>
+            </Link>
 
-        {/* Book Spine (left edge spine effect) */}
-        <div className="absolute left-0 top-0 bottom-0 w-6 book-cover-spine border-r border-emerald-950/60 hidden sm:block" />
-
-        {/* Gold & Mint Foil Border around the book cover */}
-        <div className="absolute inset-3 sm:inset-5 rounded-[24px] book-gold-border pointer-events-none" />
-
-        {/* BOOK COVER CONTENT */}
-        <div className="relative z-10 pl-0 sm:pl-4 space-y-6">
-          {/* Cover Header & Emblem */}
-          <div className="text-center space-y-2 pt-2">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#0a100d] border border-emerald-800/60 text-[10px] font-mono font-bold tracking-widest uppercase text-emerald-400">
-              <Sparkles className="w-3 h-3" />
-              <span>Campus Official Edition • Vol. I</span>
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-[#F5EDD0] text-xs font-medium mb-4">
+              <Sparkles className="w-3.5 h-3.5 text-[#E58A2B]" />
+              แพลตฟอร์มเฉพาะ ม.รังสิต
             </div>
 
-            <h1 className="text-3xl sm:text-4xl font-black tracking-tight foil-text uppercase font-serif">
-              BookLoop
+            <h1 className="text-2xl sm:text-3xl font-extrabold leading-tight text-white mb-3">
+              ยินดีต้อนรับสู่ <br />
+              <span className="text-[#E58A2B]">ชั้นหนังสือ RSU</span>
             </h1>
-            <p className="text-xs text-slate-300 font-medium tracking-wide">
-              ระบบตลาดย่อยกลางสำหรับการส่งต่อ ซื้อขาย แลกเปลี่ยน และแจกฟรีหนังสือเรียน
+
+            <p className="text-sm text-stone-300 leading-relaxed">
+              แหล่งส่งต่อ แลกเปลี่ยน ซื้อขาย และแจกฟรีหนังสือเรียนสำหรับนักศึกษามหาวิทยาลัยรังสิตทุกคน
             </p>
           </div>
 
-          {/* ROLE ACCESS SELECTOR (สิทธิ์เข้าถึงในแต่ละกลุ่ม) */}
-          <div className="bg-[#0b120e] p-3.5 rounded-2xl border border-emerald-900/80 space-y-2.5">
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] font-bold text-emerald-400 uppercase tracking-wider flex items-center gap-1.5">
-                <ShieldAlert className="w-3.5 h-3.5" />
-                <span>เลือกระดับสิทธิ์กลุ่มผู้ใช้งาน (Access Group):</span>
-              </span>
-              <span className="text-[10px] text-slate-400 font-mono">3 กลุ่มสิทธิ์</span>
+          {/* Decorative mini bookshelf shelf preview */}
+          <div className="my-8 hidden md:block">
+            <div className="flex items-end justify-center gap-3 pb-1">
+              <div className="w-9 h-28 bg-[#C97217] rounded-sm shadow-md flex items-center justify-center text-[9px] font-mono font-bold text-white tracking-widest [writing-mode:vertical-rl] rotate-180">
+                DIT205
+              </div>
+              <div className="w-11 h-32 bg-[#2D5A43] rounded-sm shadow-md flex items-center justify-center text-[9px] font-mono font-bold text-[#CDEBDD] tracking-widest [writing-mode:vertical-rl] rotate-180">
+                CS201
+              </div>
+              <div className="w-8 h-24 bg-[#E58A2B] rounded-sm shadow-md flex items-center justify-center text-[9px] font-mono font-bold text-white tracking-widest [writing-mode:vertical-rl] rotate-180">
+                RSU101
+              </div>
+              <div className="w-10 h-30 bg-[#3A506B] rounded-sm shadow-md flex items-center justify-center text-[9px] font-mono font-bold text-white tracking-widest [writing-mode:vertical-rl] rotate-180">
+                AI302
+              </div>
             </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-              {/* Group 1: Student */}
-              <button
-                type="button"
-                onClick={() => handleRoleChange('student')}
-                className={`p-3 rounded-xl border text-left transition-all flex flex-col justify-between gap-1.5 ${
-                  selectedRole === 'student'
-                    ? 'bg-emerald-950/90 border-emerald-400 shadow-glow-sm'
-                    : 'bg-[#060a08] border-emerald-950 hover:border-emerald-800 text-slate-400'
-                }`}
-              >
-                <div className="flex items-center justify-between">
-                  <GraduationCap className={`w-4 h-4 ${selectedRole === 'student' ? 'text-emerald-400' : 'text-slate-500'}`} />
-                  {selectedRole === 'student' && <Check className="w-3.5 h-3.5 text-emerald-400" />}
-                </div>
-                <div>
-                  <div className={`text-xs font-bold ${selectedRole === 'student' ? 'text-white' : 'text-slate-300'}`}>
-                    ๑. นักศึกษา (Student)
-                  </div>
-                  <div className="text-[10px] text-slate-400 leading-tight mt-0.5">
-                    ซื้อขาย แลกเปลี่ยน และแจกฟรีตำราเรียน
-                  </div>
-                </div>
-              </button>
-
-              {/* Group 2: Faculty */}
-              <button
-                type="button"
-                onClick={() => handleRoleChange('faculty')}
-                className={`p-3 rounded-xl border text-left transition-all flex flex-col justify-between gap-1.5 ${
-                  selectedRole === 'faculty'
-                    ? 'bg-amber-950/80 border-amber-400 shadow-sm'
-                    : 'bg-[#060a08] border-emerald-950 hover:border-amber-800 text-slate-400'
-                }`}
-              >
-                <div className="flex items-center justify-between">
-                  <BookOpen className={`w-4 h-4 ${selectedRole === 'faculty' ? 'text-amber-400' : 'text-slate-500'}`} />
-                  {selectedRole === 'faculty' && <Check className="w-3.5 h-3.5 text-amber-400" />}
-                </div>
-                <div>
-                  <div className={`text-xs font-bold ${selectedRole === 'faculty' ? 'text-amber-200' : 'text-slate-300'}`}>
-                    ๒. อาจารย์ / หอสมุด
-                  </div>
-                  <div className="text-[10px] text-slate-400 leading-tight mt-0.5">
-                    แนะนำตำราประจำวิชา และบริจาคหนังสือฟรี
-                  </div>
-                </div>
-              </button>
-
-              {/* Group 3: Admin */}
-              <button
-                type="button"
-                onClick={() => handleRoleChange('admin')}
-                className={`p-3 rounded-xl border text-left transition-all flex flex-col justify-between gap-1.5 ${
-                  selectedRole === 'admin'
-                    ? 'bg-rose-950/80 border-rose-400 shadow-sm'
-                    : 'bg-[#060a08] border-emerald-950 hover:border-rose-800 text-slate-400'
-                }`}
-              >
-                <div className="flex items-center justify-between">
-                  <ShieldCheck className={`w-4 h-4 ${selectedRole === 'admin' ? 'text-rose-400' : 'text-slate-500'}`} />
-                  {selectedRole === 'admin' && <Check className="w-3.5 h-3.5 text-rose-400" />}
-                </div>
-                <div>
-                  <div className={`text-xs font-bold ${selectedRole === 'admin' ? 'text-rose-200' : 'text-slate-300'}`}>
-                    ๓. แอดมิน (Admin)
-                  </div>
-                  <div className="text-[10px] text-slate-400 leading-tight mt-0.5">
-                    ตรวจสอบความปลอดภัย และกำกับประกาศ
-                  </div>
-                </div>
-              </button>
-            </div>
+            {/* Wooden shelf ledge */}
+            <div className="h-3 bg-gradient-to-r from-[#8B5A2B] via-[#C59B63] to-[#8B5A2B] rounded-sm shadow-lg border-t border-[#EED4B0]" />
           </div>
 
-          {/* CENTRAL BOOKPLATE FORM (ป้ายชื่อเจ้าของหนังสือกลางปก) */}
-          <div className="bg-[#0e1612] p-5 sm:p-6 rounded-2xl border-2 border-emerald-900/60 shadow-xl space-y-4">
-            {/* Header info of selected role */}
-            <div className="flex items-center justify-between pb-3 border-b border-emerald-950/80">
-              <div className="flex items-center gap-2">
-                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                <span className="text-xs font-bold text-white">
-                  เข้าสู่ระบบในฐานะ: <span className="text-emerald-400 font-bold">{
-                    selectedRole === 'student' ? 'นักศึกษาทั่วไป' : selectedRole === 'faculty' ? 'อาจารย์ประจำรายวิชา / เจ้าหน้าที่หอสมุด' : 'ผู้ดูแลระบบส่วนกลาง (Admin)'
-                  }</span>
-                </span>
-              </div>
-              <span className="text-[10px] text-slate-400 font-mono">Email & OTP</span>
+          <div className="pt-4 border-t border-white/10 text-xs text-stone-400 flex items-center gap-2">
+            <ShieldCheck className="w-4 h-4 text-[#E58A2B]" />
+            <span>ปลอดภัยด้วยระบบยืนยันอีเมล @rsu.ac.th</span>
+          </div>
+        </div>
+
+        {/* Right Side: Clean Login Form */}
+        <div className="w-full md:w-7/12 p-8 sm:p-12 bg-white flex flex-col justify-center">
+          <div className="max-w-md mx-auto w-full">
+            <div className="mb-6">
+              <h2 className="text-2xl font-black text-[#24140E]">เข้าสู่ระบบ</h2>
+              <p className="text-sm text-stone-500 mt-1">
+                กรอกอีเมลนักศึกษา ม.รังสิต เพื่อเข้าใช้งาน
+              </p>
             </div>
 
-            {error && (
-              <div className="p-3 rounded-xl bg-rose-950/60 border border-rose-800 text-xs text-rose-300">
-                ⚠️ {error}
+            {/* Notice when redirected from protected action */}
+            {notice && !error && (
+              <div className="mb-5 p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs sm:text-sm flex items-start gap-2.5">
+                <AlertCircle className="w-5 h-5 text-amber-500 shrink-0 mt-0.5" />
+                <span>{notice}</span>
               </div>
             )}
 
-            {!otpSent ? (
-              <form onSubmit={handleRequestOtp} className="space-y-4">
-                <div>
-                  <label className="block text-xs font-bold text-slate-300 mb-1">
-                    อีเมลสถาบันการศึกษา (@rsu.ac.th, @*.ac.th) *
-                  </label>
-                  <div className="relative">
-                    <Mail className="w-4 h-4 text-emerald-400 absolute left-3.5 top-3.5 pointer-events-none" />
-                    <input
-                      type="email"
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      required
-                      placeholder="เช่น student@rsu.ac.th"
-                      className="w-full bg-[#080d0a] text-white text-xs sm:text-sm pl-10 pr-4 py-3 rounded-xl border border-emerald-900/80 focus:outline-none focus:border-emerald-400 font-mono"
-                    />
+            {/* Error Message */}
+            {error && (
+              <div className="mb-5 p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs sm:text-sm flex items-start gap-2.5 animate-shake">
+                <AlertCircle className="w-5 h-5 text-red-500 shrink-0 mt-0.5" />
+                <span>{error}</span>
+              </div>
+            )}
+
+            <form onSubmit={handleSubmit} className="space-y-4">
+              {/* University Email */}
+              <div>
+                <label className="block text-xs font-bold text-[#24140E] mb-1.5">
+                  อีเมลมหาวิทยาลัยรังสิต <span className="text-red-500">*</span>
+                </label>
+                <div className="relative">
+                  <Mail className="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                  <input
+                    type="email"
+                    value={email}
+                    onChange={(e) => {
+                      setEmail(e.target.value);
+                      setError('');
+                    }}
+                    placeholder="student.id@rsu.ac.th"
+                    className={`w-full pl-10 pr-10 py-3 rounded-xl border text-sm transition-all focus:outline-none ${isInvalidDomain
+                      ? 'border-red-400 bg-red-50/40 text-red-900 focus:ring-2 focus:ring-red-400'
+                      : isRsuDomain
+                        ? 'border-emerald-500 bg-emerald-50/30 text-stone-900 focus:ring-2 focus:ring-emerald-400'
+                        : 'border-stone-300 bg-stone-50 text-stone-900 focus:ring-2 focus:ring-[#E58A2B]/40 focus:border-[#E58A2B]'
+                      }`}
+                    required
+                  />
+                  {/* Status Indicator Icon */}
+                  <div className="absolute right-3.5 top-1/2 -translate-y-1/2">
+                    {isRsuDomain ? (
+                      <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                    ) : isInvalidDomain ? (
+                      <AlertCircle className="w-4 h-4 text-red-500" />
+                    ) : null}
                   </div>
-                  <p className="text-[11px] text-slate-400 mt-1">
-                    {selectedRole === 'student' && 'ใช้สำหรับนักศึกษาในการค้นหาและส่งต่อตำราเรียน'}
-                    {selectedRole === 'faculty' && 'ใช้สำหรับอาจารย์ในการแนะนำตำราเรียน DIT205, DIT204'}
-                    {selectedRole === 'admin' && 'ใช้สำหรับแอดมินในการตรวจสอบและจัดการประกาศ'}
-                  </p>
                 </div>
 
-                <div className="flex flex-col sm:flex-row gap-2 pt-1">
-                  <button
-                    type="submit"
-                    disabled={loading}
-                    className="flex-1 bg-gradient-to-r from-emerald-500 to-teal-400 hover:from-emerald-400 hover:to-teal-300 text-slate-950 font-black py-3 px-4 rounded-xl shadow-glow-sm hover:shadow-glow-green transition-all flex items-center justify-center gap-2 text-xs sm:text-sm"
-                  >
-                    <KeyRound className="w-4 h-4" />
-                    <span>{loading ? 'กำลังส่งรหัส...' : 'ขอรหัส OTP ยืนยันสิทธิ์'}</span>
-                  </button>
+                {/* Real-time Domain Warning */}
+                {isInvalidDomain && (
+                  <p className="text-xs text-red-600 mt-1.5 flex items-center gap-1 font-medium">
+                    <AlertCircle className="w-3.5 h-3.5" />
+                    กรุณาใช้อีเมลของมหาวิทยาลัยรังสิต (@rsu.ac.th) เท่านั้น
+                  </p>
+                )}
+                {isRsuDomain && (
+                  <p className="text-xs text-emerald-600 mt-1.5 flex items-center gap-1 font-medium">
+                    <CheckCircle2 className="w-3.5 h-3.5" />
+                    อีเมลมหาวิทยาลัยรังสิตถูกต้อง
+                  </p>
+                )}
+              </div>
 
-                  {/* 1-Click Demo Login button for reviewers */}
+              {/* Password */}
+              <div>
+                <div className="flex items-center justify-between mb-1.5">
+                  <label className="text-xs font-bold text-[#24140E]">
+                    รหัสผ่าน <span className="text-red-500">*</span>
+                  </label>
+                  <span className="text-[11px] text-stone-400">ไม่ต้องมีรหัส OTP</span>
+                </div>
+                <div className="relative">
+                  <Lock className="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                  <input
+                    type={showPassword ? 'text' : 'password'}
+                    value={password}
+                    onChange={(e) => {
+                      setPassword(e.target.value);
+                      setError('');
+                    }}
+                    placeholder="กรอกรหัสผ่านของคุณ"
+                    className="w-full pl-10 pr-10 py-3 rounded-xl border border-stone-300 bg-stone-50 text-sm text-stone-900 focus:outline-none focus:ring-2 focus:ring-[#E58A2B]/40 focus:border-[#E58A2B]"
+                    required
+                  />
                   <button
                     type="button"
-                    onClick={() => {
-                      if (selectedRole === 'student') handleQuickRoleLogin('user-me');
-                      else if (selectedRole === 'faculty') handleQuickRoleLogin('user-faculty');
-                      else if (selectedRole === 'admin') handleQuickRoleLogin('user-admin');
-                    }}
-                    className="px-4 py-3 bg-[#16231c] hover:bg-[#1d2e25] text-emerald-300 font-bold rounded-xl border border-emerald-800 text-xs transition-colors whitespace-nowrap"
-                    title="เข้าใช้งานทันทีด้วยบทบาทนี้ (โหมดทดสอบ)"
+                    onClick={() => setShowPassword(!showPassword)}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-600 p-1"
                   >
-                    ⚡ เข้าใช้งานทันที (1-Click)
+                    {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
                 </div>
-              </form>
-            ) : (
-              <form onSubmit={handleVerifyAndLogin} className="space-y-4">
-                <div className="p-3.5 bg-emerald-950/40 rounded-xl border border-emerald-800/80 text-center space-y-1">
-                  <span className="text-[11px] text-emerald-300 font-medium">
-                    รหัส OTP จำลองส่งไปยัง <strong>{email}</strong>
-                  </span>
-                  <div className="text-2xl font-mono font-black text-emerald-400 tracking-[0.25em] my-1">
-                    {simulatedOtp}
-                  </div>
-                  <span className="text-[10px] text-emerald-500 block">
-                    (ระบบจำลองรหัส OTP อัตโนมัติพร้อมทดสอบ)
-                  </span>
-                </div>
+              </div>
 
-                <div>
-                  <label className="block text-xs font-bold text-slate-300 mb-1">
-                    กรอกรหัส OTP 6 หลัก
-                  </label>
-                  <input
-                    type="text"
-                    value={inputOtp}
-                    onChange={(e) => setInputOtp(e.target.value)}
-                    required
-                    maxLength={6}
-                    className="w-full text-center text-xl font-mono font-bold tracking-widest bg-[#080d0a] text-emerald-300 py-2.5 rounded-xl border border-emerald-900/80 focus:outline-none focus:border-emerald-400"
-                  />
-                </div>
+              {/* Submit Button */}
+              <button
+                type="submit"
+                disabled={loading}
+                className="w-full mt-2 py-3.5 px-4 rounded-xl bg-gradient-to-r from-[#E58A2B] to-[#C97217] hover:from-[#d67b1f] hover:to-[#b66512] text-white text-sm font-bold shadow-lg shadow-[#E58A2B]/30 hover:shadow-xl hover:shadow-[#E58A2B]/40 transition-all flex items-center justify-center gap-2 disabled:opacity-50"
+              >
+                {loading ? (
+                  <span>กำลังเข้าสู่ระบบ...</span>
+                ) : (
+                  <>
+                    <span>เข้าสู่ระบบ</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </>
+                )}
+              </button>
+            </form>
 
-                <button
-                  type="submit"
-                  disabled={loading}
-                  className="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black py-3 rounded-xl shadow-glow-sm hover:shadow-glow-green transition-all flex items-center justify-center gap-2 text-xs sm:text-sm"
-                >
-                  <CheckCircle className="w-4 h-4" />
-                  <span>ยืนยันรหัส OTP และเปิดระบบ BookLoop</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setOtpSent(false)}
-                  className="w-full text-center text-xs text-slate-400 hover:text-emerald-300"
-                >
-                  ← เปลี่ยนอีเมล
-                </button>
-              </form>
-            )}
-          </div>
-
-          {/* Bottom Cover Footer / Barcode & Registration Link */}
-          <div className="pt-2 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs border-t border-emerald-950/80">
-            <Link
-              href="/register"
-              className="text-emerald-400 hover:text-emerald-300 font-bold flex items-center gap-1 group"
-            >
-              <span>ยังไม่มีบัญชี? เปิดปกสมุดลงทะเบียนสมาชิกใหม่</span>
-              <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
-            </Link>
-
-            <div className="text-[10px] font-mono text-slate-500 flex items-center gap-1.5">
-              <span>ISBN 978-616-BOOK-LOOP</span>
-              <span>•</span>
-              <span>RSU PRESS</span>
+            {/* Link to Register */}
+            <div className="mt-6 text-center text-xs text-stone-500">
+              ยังไม่มีบัญชีสมาชิกใช่ไหม?{' '}
+              <Link
+                href="/register"
+                className="font-bold text-[#E58A2B] hover:text-[#C97217] underline ml-1"
+              >
+                สมัครสมาชิกฟรีด้วยอีเมล RSU
+              </Link>
             </div>
           </div>
         </div>

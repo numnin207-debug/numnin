@@ -13,7 +13,7 @@ interface AuthModalProps {
 
 export default function AuthModal({ isOpen, onClose, onLoginSuccess }: AuthModalProps) {
   const [selectedRole, setSelectedRole] = useState<UserRole>('student');
-  const [email, setEmail] = useState('nithicha.p68@rsu.ac.th');
+  const [email, setEmail] = useState('');
   const [otpSent, setOtpSent] = useState(false);
   const [otpCode, setOtpCode] = useState('');
   const [inputOtp, setInputOtp] = useState('');
@@ -26,8 +26,8 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }: AuthModal
   const handleRoleSelect = (role: UserRole) => {
     setSelectedRole(role);
     if (role === 'student') setEmail('nithicha.p68@rsu.ac.th');
-    else if (role === 'faculty') setEmail('nitthanet.n@rsu.ac.th');
-    else if (role === 'admin') setEmail('admin.bookloop@rsu.ac.th');
+    else if (role === 'general') setEmail('somchai.guest@gmail.com');
+    else if (role === 'admin') setEmail('admin@chula.ac.th');
   };
 
   const handleRequestOtp = async (e: React.FormEvent) => {
@@ -122,17 +122,15 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }: AuthModal
         <div className="flex bg-[#0b120e] p-1 rounded-xl mb-4 text-xs font-semibold border border-emerald-950">
           <button
             onClick={() => setActiveTab('roles')}
-            className={`flex-1 py-1.5 rounded-lg transition-all ${
-              activeTab === 'roles' ? 'bg-emerald-500 text-slate-950 font-bold shadow-glow-sm' : 'text-slate-400'
-            }`}
+            className={`flex-1 py-1.5 rounded-lg transition-all ${activeTab === 'roles' ? 'bg-emerald-500 text-slate-950 font-bold shadow-glow-sm' : 'text-slate-400'
+              }`}
           >
             เลือกกลุ่มสิทธิ์ (1-Click)
           </button>
           <button
             onClick={() => setActiveTab('otp')}
-            className={`flex-1 py-1.5 rounded-lg transition-all ${
-              activeTab === 'otp' ? 'bg-emerald-500 text-slate-950 font-bold shadow-glow-sm' : 'text-slate-400'
-            }`}
+            className={`flex-1 py-1.5 rounded-lg transition-all ${activeTab === 'otp' ? 'bg-emerald-500 text-slate-950 font-bold shadow-glow-sm' : 'text-slate-400'
+              }`}
           >
             อีเมลสถาบัน & OTP
           </button>
@@ -162,7 +160,7 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }: AuthModal
                     {u.name}
                   </div>
                   <div className="text-[11px] text-emerald-400 font-mono">
-                    {u.role === 'admin' ? '🛡️ ผู้ดูแลระบบ (Admin)' : u.role === 'faculty' ? '📚 อาจารย์/หอสมุด (Faculty)' : '🎓 นักศึกษา (Student)'}
+                    {u.role === 'admin' ? '🛡️ ผู้ดูแลระบบ (Admin)' : u.role === 'general' ? '👤 บุคคลทั่วไป (General)' : '🎓 นักศึกษา (Student)'}
                   </div>
                   <div className="text-[10px] text-slate-500 font-mono truncate">{u.email}</div>
                 </div>
